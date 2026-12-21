@@ -108,6 +108,11 @@ function SettingsModalInner({
 
         {/* Model */}
         <label className="mt-6 block text-[13px] font-semibold text-snow">Модель</label>
+        <p className="mt-1 text-[11.5px] leading-relaxed text-mist">
+          На бесплатном тарифе Mistral (Experiment) лимит ≈ 1 запрос/сек и месячная квота
+          токенов. Если API ответит «429» — сайт сам подождёт и повторит запрос несколько
+          раз. Mistral Small самый быстрый и экономный по токенам.
+        </p>
         <div className="mt-2 grid gap-2">
           {MISTRAL_MODELS.map((m) => (
             <button
