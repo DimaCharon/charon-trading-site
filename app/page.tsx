@@ -18,6 +18,10 @@ import {
 } from "@/lib/mistral";
 import { DEFAULT_MODEL, type Analysis, type AnalysisMode, type HistoryItem } from "@/lib/types";
 
+// static assets must be prefixed with the deployment base path (GitHub Pages)
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const DEMO_CHART = `${BASE_PATH}/demo-chart.png`;
+
 const EMPTY_HISTORY: HistoryItem[] = [];
 
 type Phase =
@@ -76,12 +80,12 @@ export default function Page() {
   const runDemo = useCallback(() => {
     setError(null);
     scrollToTop();
-    setPhase({ kind: "analyzing", image: "/demo-chart.png", deep: false });
+    setPhase({ kind: "analyzing", image: DEMO_CHART, deep: false });
     window.setTimeout(() => {
       setPhase({
         kind: "done",
         analysis: DEMO_ANALYSIS,
-        image: "/demo-chart.png",
+        image: DEMO_CHART,
         elapsedMs: 2140,
         model: "demo",
         demo: true,
@@ -169,7 +173,7 @@ export default function Page() {
       setPhase({
         kind: "done",
         analysis: h.analysis,
-        image: h.thumb || "/demo-chart.png",
+        image: h.thumb || DEMO_CHART,
         elapsedMs: h.elapsedMs,
         model: h.model,
         demo: false,
