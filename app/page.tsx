@@ -15,6 +15,7 @@ import {
   prepareImage,
   store,
   type PreparedImage,
+  type RetryInfo,
 } from "@/lib/mistral";
 import { DEFAULT_MODEL, type Analysis, type AnalysisMode, type HistoryItem } from "@/lib/types";
 
@@ -40,6 +41,7 @@ export default function Page() {
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState<RetryInfo | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const historyRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
@@ -120,6 +122,7 @@ export default function Page() {
       }
 
       setError(null);
+      setRetry(null);
       scrollToTop();
       setPhase({ kind: "analyzing", image: prepared.dataUrl, deep: mode === "deep" });
 
@@ -133,6 +136,7 @@ export default function Page() {
           imageDataUrl: prepared.dataUrl,
           mode,
           signal: controller.signal,
+          onRetry: setRetry,
         });
         setPhase({
           kind: "done",
@@ -159,6 +163,7 @@ export default function Page() {
         setError(e instanceof Error ? e.message : "Неизвестная ошибка анализа");
       } finally {
         abortRef.current = null;
+        setRetry(null);
       }
     },
     [apiKey, mode, model, pushHistory]
@@ -260,7 +265,12 @@ export default function Page() {
           )}
 
           {phase.kind === "analyzing" && (
-            <AnalyzingView image={phase.image} onCancel={onCancel} deep={phase.deep} />
+            <AnalyzingView
+              image={phase.image}
+              onCancel={onCancel}
+              deep={phase.deep}
+              retry={retry}
+            />
           )}
 
           {phase.kind === "done" && (
