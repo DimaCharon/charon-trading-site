@@ -1,0 +1,330 @@
+import { buildPrompt } from "./prompt";
+import type { Analysis, AnalysisMode, Direction, HistoryItem } from "./types";
+
+/* ------------------------------------------------------------------ */
+/* Image compression (client-side, canvas)                              */
+/* ------------------------------------------------------------------ */
+
+export interface PreparedImage {
+  dataUrl: string; // big, for the model (max 1540px, jpeg 0.85)
+  thumb: string; // small, for history (max 360px, jpeg 0.6)
+  width: number;
+  height: number;
+}
+
+export function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Не удалось прочитать изображение"));
+    img.src = src;
+  });
+}
+
+function drawToDataUrl(
+  img: HTMLImageElement,
+  maxDim: number,
+  quality: number
+): { dataUrl: string; width: number; height: number } {
+  const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+  const w = Math.max(1, Math.round(img.width * scale));
+  const h = Math.max(1, Math.round(img.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas недоступен");
+  ctx.drawImage(img, 0, 0, w, h);
+  return { dataUrl: canvas.toDataURL("image/jpeg", quality), width: w, height: h };
+}
+
+export async function prepareImage(file: File | Blob): Promise<PreparedImage> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImage(url);
+    const big = drawToDataUrl(img, 1540, 0.85);
+    const small = drawToDataUrl(img, 360, 0.6);
+    return { dataUrl: big.dataUrl, thumb: small.dataUrl, width: big.width, height: big.height };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Robust JSON extraction                                               */
+/* ------------------------------------------------------------------ */
+
+function stripFences(raw: string): string {
+  let s = raw.trim();
+  s = s.replace(/```json/gi, "```");
+  const parts = s.split("```");
+  if (parts.length >= 3) {
+    // take the longest fenced block
+    let best = "";
+    for (let i = 1; i < parts.length; i += 2) if (parts[i].length > best.length) best = parts[i];
+    s = best;
+  }
+  const first = s.indexOf("{");
+  const last = s.lastIndexOf("}");
+  if (first === -1 || last === -1 || last <= first) throw new Error("ИИ вернул ответ без JSON");
+  return s.slice(first, last + 1);
+}
+
+function tryParse(s: string): unknown {
+  try {
+    return JSON.parse(s);
+  } catch {
+    // common LLM quirks: trailing commas, smart quotes
+    const fixed = s
+      .replace(/[\u201c\u201d]/g, '"')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/,\s*([}\]])/g, "$1");
+    return JSON.parse(fixed);
+  }
+}
+
+export function parseAnalysis(raw: string): Analysis {
+  const json = tryParse(stripFences(raw)) as Record<string, unknown>;
+
+  const dirRaw = String(json.direction ?? "WAIT").toUpperCase();
+  const direction: Direction =
+    dirRaw === "LONG" || dirRaw === "BUY" || dirRaw === "ЛОНГ" || dirRaw === "BUY/LONG"
+      ? "LONG"
+      : dirRaw === "SHORT" || dirRaw === "SELL" || dirRaw === "ШОРТ"
+        ? "SHORT"
+        : "WAIT";
+
+  let probability = Number(json.probability);
+  if (!Number.isFinite(probability)) probability = 50;
+  probability = Math.min(99, Math.max(1, Math.round(probability)));
+
+  const tpsRaw = Array.isArray(json.take_profits) ? json.take_profits : [];
+  const take_profits = tpsRaw
+    .map((tp: unknown) => {
+      const o = (tp ?? {}) as Record<string, unknown>;
+      return { level: String(o.level ?? "—"), prob: String(o.prob ?? "") };
+    })
+    .filter((tp) => tp.level !== "—")
+    .slice(0, 4);
+
+  const indsRaw = Array.isArray(json.indicators) ? json.indicators : [];
+  const indicators = indsRaw
+    .map((i: unknown) => {
+      const o = (i ?? {}) as Record<string, unknown>;
+      if (typeof i === "string") return { name: i, reading: "" };
+      return { name: String(o.name ?? ""), reading: String(o.reading ?? o.value ?? "") };
+    })
+    .filter((i) => i.name)
+    .slice(0, 6);
+
+  const asStrings = (v: unknown): string[] =>
+    Array.isArray(v)
+      ? v.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).filter(Boolean).slice(0, 6)
+      : [];
+
+  return {
+    asset: String(json.asset ?? "не определён"),
+    timeframe: String(json.timeframe ?? "не видно"),
+    current_price: String(json.current_price ?? "не видно"),
+    direction,
+    probability,
+    confidence: String(json.confidence ?? "средняя"),
+    trend: String(json.trend ?? "не определён"),
+    volatility: String(json.volatility ?? "—"),
+    entry: String(json.entry ?? "—"),
+    entry_type: String(json.entry_type ?? "—"),
+    stop_loss: String(json.stop_loss ?? "—"),
+    take_profits,
+    risk_reward: String(json.risk_reward ?? "—"),
+    leverage: String(json.leverage ?? "—"),
+    duration: String(json.duration ?? "—"),
+    duration_note: String(json.duration_note ?? ""),
+    patterns: asStrings(json.patterns),
+    indicators,
+    supports: asStrings(json.supports),
+    resistances: asStrings(json.resistances),
+    reasoning: String(json.reasoning ?? ""),
+    warnings: asStrings(json.warnings),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Mistral API (browser → api.mistral.ai directly, CORS is allowed)     */
+/* ------------------------------------------------------------------ */
+
+const API_URL = "https://api.mistral.ai/v1/chat/completions";
+
+export interface AnalyzeResult {
+  analysis: Analysis;
+  elapsedMs: number;
+  model: string;
+}
+
+export class MistralApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function humanizeError(status: number, body: string): string {
+  switch (status) {
+    case 401:
+      return "Неверный API-ключ. Проверь ключ в настройках (console.mistral.ai → API Keys).";
+    case 402:
+    case 403:
+      return `Доступ запрещён (${status}). Возможно, закончился баланс или ключ без доступа к модели.`;
+    case 404:
+      return `Модель не найдена (404). Выбери другую модель в настройках. ${body.slice(0, 160)}`;
+    case 422:
+      return `Сервер не принял запрос (422). Попробуй другой скриншот или модель. ${body.slice(0, 160)}`;
+    case 429:
+      return "Слишком много запросов (429). Подожди минуту или смени модель на более быструю.";
+    default:
+      return `Ошибка API (${status}): ${body.slice(0, 200) || "нет ответа"}`;
+  }
+}
+
+export async function analyzeWithMistral(opts: {
+  apiKey: string;
+  model: string;
+  imageDataUrl: string;
+  mode: AnalysisMode;
+  signal?: AbortSignal;
+}): Promise<AnalyzeResult> {
+  const { apiKey, model, imageDataUrl, mode, signal } = opts;
+  const started = performance.now();
+
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    signal,
+    body: JSON.stringify({
+      model,
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: buildPrompt(mode) },
+            { type: "image_url", image_url: imageDataUrl },
+          ],
+        },
+      ],
+      max_tokens: mode === "deep" ? 4096 : 2600,
+      temperature: 0.2,
+      top_p: 0.9,
+    }),
+  }).catch((e: unknown) => {
+    if (e instanceof DOMException && e.name === "AbortError") throw e;
+    throw new MistralApiError(
+      "Нет связи с api.mistral.ai. Проверь интернет или VPN/блокировки провайдера.",
+      0
+    );
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new MistralApiError(humanizeError(res.status, body), res.status);
+  }
+
+  const data = (await res.json()) as {
+    choices?: { message?: { content?: string } }[];
+  };
+  const content = data.choices?.[0]?.message?.content ?? "";
+  if (!content) throw new MistralApiError("Пустой ответ от модели. Попробуй ещё раз.", -1);
+
+  return {
+    analysis: parseAnalysis(content),
+    elapsedMs: Math.round(performance.now() - started),
+    model,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* localStorage helpers                                                 */
+/* ------------------------------------------------------------------ */
+
+const LS = {
+  key: "chartmind.apiKey",
+  model: "chartmind.model",
+  mode: "chartmind.mode",
+  history: "chartmind.history",
+};
+
+function safeGet(k: string): string | null {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+}
+function safeSet(k: string, v: string) {
+  try {
+    localStorage.setItem(k, v);
+  } catch {
+    /* private mode */
+  }
+}
+
+/* React-friendly external store around localStorage (useSyncExternalStore) */
+const listeners = new Set<() => void>();
+
+let historyCache: HistoryItem[] | null = null;
+
+export const store = {
+  subscribe(fn: () => void): () => void {
+    listeners.add(fn);
+    return () => {
+      listeners.delete(fn);
+    };
+  },
+  emit() {
+    listeners.forEach((l) => l());
+  },
+  getKey: () => safeGet(LS.key) ?? "",
+  setKey(v: string) {
+    safeSet(LS.key, v);
+    store.emit();
+  },
+  getModel: () => safeGet(LS.model) ?? "",
+  setModel(v: string) {
+    safeSet(LS.model, v);
+    store.emit();
+  },
+  getMode: () => (safeGet(LS.mode) === "deep" ? "deep" : "fast") as AnalysisMode,
+  setMode(v: AnalysisMode) {
+    safeSet(LS.mode, v);
+    store.emit();
+  },
+  getHistory(): HistoryItem[] {
+    if (historyCache === null) {
+      try {
+        const raw = safeGet(LS.history);
+        const arr = raw ? (JSON.parse(raw) as HistoryItem[]) : [];
+        historyCache = Array.isArray(arr) ? arr.slice(0, 12) : [];
+      } catch {
+        historyCache = [];
+      }
+    }
+    return historyCache;
+  },
+  setHistory(items: HistoryItem[]) {
+    historyCache = items.slice(0, 12);
+    try {
+      localStorage.setItem(LS.history, JSON.stringify(historyCache));
+    } catch {
+      // storage full → drop thumbs and keep fewer
+      try {
+        const slim = historyCache.slice(0, 6).map((i) => ({ ...i, thumb: "" }));
+        localStorage.setItem(LS.history, JSON.stringify(slim));
+      } catch {
+        /* ignore */
+      }
+    }
+    store.emit();
+  },
+};
