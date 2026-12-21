@@ -4,17 +4,28 @@ import { useEffect, useState } from "react";
 import { LOADING_STAGES } from "@/lib/prompt";
 import { IconX } from "./icons";
 
+export interface RetryBanner {
+  attempt: number; // номер неудавшейся попытки (с 1)
+  total: number; // всего попыток
+  waitMs: number; // пауза до повтора
+  reason: string; // причина повтора
+}
+
 export function AnalyzingView({
   image,
   onCancel,
   deep,
+  retry,
 }: {
   image: string;
   onCancel: () => void;
   deep: boolean;
+  retry: RetryBanner | null;
 }) {
   const [stage, setStage] = useState(0);
   const [elapsed, setElapsed] = useState(0);
+  const [tick, setTick] = useState(0);
+  const [prevRetry, setPrevRetry] = useState<RetryBanner | null>(retry);
 
   useEffect(() => {
     const st = setInterval(() => setStage((s) => Math.min(s + 1, LOADING_STAGES.length - 1)), 2600);
@@ -24,6 +35,20 @@ export function AnalyzingView({
       clearInterval(el);
     };
   }, []);
+
+  // обратный отсчёт до автоповтора запроса при 429/сбоях:
+  // секунд осталось = стартовая пауза − тики таймера (без setState в эффекте)
+  if (retry !== prevRetry) {
+    setPrevRetry(retry);
+    setTick(0);
+  }
+  const retryLeft = retry ? Math.max(0, Math.ceil(retry.waitMs / 1000) - tick) : 0;
+
+  useEffect(() => {
+    if (!retry) return;
+    const iv = setInterval(() => setTick((t) => t + 1), 1000);
+    return () => clearInterval(iv);
+  }, [retry]);
 
   return (
     <div className="animate-fade-up">
@@ -67,6 +92,19 @@ export function AnalyzingView({
             Отменить
           </button>
         </div>
+
+        {retry && (
+          <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-gold/40 bg-gold/10 px-3.5 py-2.5">
+            <span className="mt-0.5 size-2 shrink-0 animate-pulse rounded-full bg-gold" />
+            <p className="text-[12px] leading-relaxed text-gold">
+              {retry.reason}. Жду и повторю запрос сам —{" "}
+              {retryLeft > 0
+                ? `осталось ${retryLeft} сек (попытка ${retry.attempt + 1} из ${retry.total}).`
+                : `повторяю… (попытка ${retry.attempt + 1} из ${retry.total}).`}{" "}
+              Страницу можно не закрывать.
+            </p>
+          </div>
+        )}
 
         <ul className="mt-4 space-y-2.5">
           {LOADING_STAGES.map((s, i) => (
