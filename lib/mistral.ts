@@ -154,6 +154,44 @@ export function parseAnalysis(raw: string): Analysis {
 
 const API_URL = "https://api.mistral.ai/v1/chat/completions";
 
+/* ------------------------------------------------------------------ */
+/* Auto-retry on 429 / 5xx (free Mistral tier has ~1 RPS limits)        */
+/* ------------------------------------------------------------------ */
+
+const RETRY_DELAYS_MS = [7000, 15000, 30000];
+
+export interface RetryInfo {
+  attempt: number; // номер только что неудавшейся попытки (с 1)
+  total: number; // всего попыток
+  waitMs: number; // сколько ждём до повтора
+  reason: string; // короткая причина по-русски
+}
+
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+// «мягкий» лимит (превышен RPS/TPM) → имеет смысл подождать и повторить;
+// «жёсткий» (месячная квота исчерпана) → повтор бессмыслен
+function isHardQuota(body: string): boolean {
+  const b = body.toLowerCase();
+  return b.includes("monthly") || b.includes("recharge");
+}
+
 export interface AnalyzeResult {
   analysis: Analysis;
   elapsedMs: number;
@@ -179,8 +217,26 @@ function humanizeError(status: number, body: string): string {
       return `Модель не найдена (404). Выбери другую модель в настройках. ${body.slice(0, 160)}`;
     case 422:
       return `Сервер не принял запрос (422). Попробуй другой скриншот или модель. ${body.slice(0, 160)}`;
-    case 429:
-      return "Слишком много запросов (429). Подожди минуту или смени модель на более быструю.";
+    case 429: {
+      const b = body.toLowerCase();
+      if (b.includes("monthly") || b.includes("recharge")) {
+        return (
+          "Mistral: исчерпан месячный лимит токенов на бесплатном тарифе. " +
+          "Пополни баланс на console.mistral.ai → Billing, дождись обновления лимита " +
+          "или используй Mistral Small (тратит меньше токенов)."
+        );
+      }
+      if (b.includes("tokens per minute")) {
+        return (
+          "Mistral: превышен лимит токенов в минуту (429). Подожди минуту — запросы повторяются " +
+          "автоматически, но лимит может сброситься не сразу. Глубокий режим тратит больше токенов."
+        );
+      }
+      return (
+        "Mistral: слишком много запросов подряд (429). На бесплатном тарифе лимит ~1 запрос в секунду — " +
+        "подожди минуту и попробуй снова. Автоповторы уже сработали, но лимит всё ещё действует."
+      );
+    }
     default:
       return `Ошибка API (${status}): ${body.slice(0, 200) || "нет ответа"}`;
   }
@@ -192,56 +248,93 @@ export async function analyzeWithMistral(opts: {
   imageDataUrl: string;
   mode: AnalysisMode;
   signal?: AbortSignal;
+  onRetry?: (info: RetryInfo) => void;
 }): Promise<AnalyzeResult> {
-  const { apiKey, model, imageDataUrl, mode, signal } = opts;
+  const { apiKey, model, imageDataUrl, mode, signal, onRetry } = opts;
   const started = performance.now();
+  const total = RETRY_DELAYS_MS.length + 1;
 
-  const res = await fetch(API_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    signal,
-    body: JSON.stringify({
-      model,
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "text", text: buildPrompt(mode) },
-            { type: "image_url", image_url: imageDataUrl },
-          ],
-        },
-      ],
-      max_tokens: mode === "deep" ? 4096 : 2600,
-      temperature: 0.2,
-      top_p: 0.9,
-    }),
-  }).catch((e: unknown) => {
-    if (e instanceof DOMException && e.name === "AbortError") throw e;
-    throw new MistralApiError(
-      "Нет связи с api.mistral.ai. Проверь интернет или VPN/блокировки провайдера.",
-      0
-    );
+  const requestBody = JSON.stringify({
+    model,
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: buildPrompt(mode) },
+          { type: "image_url", image_url: imageDataUrl },
+        ],
+      },
+    ],
+    max_tokens: mode === "deep" ? 4096 : 2600,
+    temperature: 0.2,
+    top_p: 0.9,
   });
 
-  if (!res.ok) {
+  for (let attempt = 1; ; attempt++) {
+    let res: Response;
+    try {
+      res = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        signal,
+        body: requestBody,
+      });
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") throw e;
+      // сеть моргнула — тоже пробуем повторить
+      if (attempt < total) {
+        const waitMs = RETRY_DELAYS_MS[attempt - 1];
+        onRetry?.({ attempt, total, waitMs, reason: "нет связи с сервером Mistral" });
+        await sleep(waitMs, signal);
+        continue;
+      }
+      throw new MistralApiError(
+        "Нет связи с api.mistral.ai. Проверь интернет или VPN/блокировки провайдера.",
+        0
+      );
+    }
+
+    if (res.ok) {
+      const data = (await res.json()) as {
+        choices?: { message?: { content?: string } }[];
+      };
+      const content = data.choices?.[0]?.message?.content ?? "";
+      if (!content) throw new MistralApiError("Пустой ответ от модели. Попробуй ещё раз.", -1);
+      return {
+        analysis: parseAnalysis(content),
+        elapsedMs: Math.round(performance.now() - started),
+        model,
+      };
+    }
+
     const body = await res.text().catch(() => "");
+
+    // Retry-After от Mistral имеет приоритет над нашими паузами
+    const ra = Number(res.headers.get("retry-after"));
+    const retryAfterMs =
+      Number.isFinite(ra) && ra > 0 ? Math.min(Math.round(ra * 1000), 60000) : undefined;
+
+    const retriable =
+      (res.status === 429 && !isHardQuota(body)) ||
+      res.status === 408 ||
+      res.status >= 500;
+
+    if (retriable && attempt < total) {
+      const waitMs = retryAfterMs ?? RETRY_DELAYS_MS[attempt - 1];
+      const reason =
+        res.status === 429
+          ? "Mistral ответил «слишком много запросов» (429)"
+          : `сервер Mistral временно недоступен (${res.status})`;
+      onRetry?.({ attempt, total, waitMs, reason });
+      await sleep(waitMs, signal);
+      continue;
+    }
+
     throw new MistralApiError(humanizeError(res.status, body), res.status);
   }
-
-  const data = (await res.json()) as {
-    choices?: { message?: { content?: string } }[];
-  };
-  const content = data.choices?.[0]?.message?.content ?? "";
-  if (!content) throw new MistralApiError("Пустой ответ от модели. Попробуй ещё раз.", -1);
-
-  return {
-    analysis: parseAnalysis(content),
-    elapsedMs: Math.round(performance.now() - started),
-    model,
-  };
 }
 
 /* ------------------------------------------------------------------ */
