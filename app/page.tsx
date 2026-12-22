@@ -17,7 +17,13 @@ import {
   type PreparedImage,
   type RetryInfo,
 } from "@/lib/mistral";
-import { DEFAULT_MODEL, type Analysis, type AnalysisMode, type HistoryItem } from "@/lib/types";
+import {
+  DEFAULT_MODEL,
+  isKnownModel,
+  type Analysis,
+  type AnalysisMode,
+  type HistoryItem,
+} from "@/lib/types";
 
 // static assets must be prefixed with the deployment base path (GitHub Pages)
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -54,7 +60,11 @@ export default function Page() {
   );
   const model = useSyncExternalStore(
     store.subscribe,
-    () => store.getModel() || DEFAULT_MODEL,
+    () => {
+      const m = store.getModel();
+      // pixtral-large удалён из API — если он сохранён в старом localStorage, молча возвращаем дефолт
+      return isKnownModel(m) ? m : DEFAULT_MODEL;
+    },
     () => DEFAULT_MODEL
   );
   const mode = useSyncExternalStore(
@@ -236,7 +246,7 @@ export default function Page() {
               <section className="animate-fade-up space-y-3 pt-2 text-center">
                 <span className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-[11px] text-mist">
                   <span className="size-1.5 animate-pulse rounded-full bg-long" />
-                  Mistral Pixtral · анализ прямо в браузере
+                  Mistral AI · анализ прямо в браузере
                 </span>
                 <h1 className="text-balance text-2xl leading-tight font-black tracking-tight text-snow sm:text-4xl">
                   Кидай скрин графика — получи{" "}
@@ -287,7 +297,7 @@ export default function Page() {
 
           <footer className="border-t border-line/40 pt-5 pb-2 text-center">
             <p className="text-[11px] leading-relaxed text-mist/60">
-              ChartMind AI · работает на Mistral API (Pixtral) · ключ хранится локально в браузере ·
+              ChartMind AI · работает на Mistral API · ключ хранится локально в браузере ·
               статический сайт — можно хостить на GitHub Pages
             </p>
           </footer>
