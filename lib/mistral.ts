@@ -207,18 +207,25 @@ export class MistralApiError extends Error {
 }
 
 function humanizeError(status: number, body: string): string {
+  const b = body.toLowerCase();
   switch (status) {
+    case 400:
+      if (b.includes("invalid model"))
+        return "Такой модели больше нет в API Mistral (она устарела и удалена). Выбери Mistral Medium или Small в настройках.";
+      return `Некорректный запрос (400): ${body.slice(0, 160)}`;
     case 401:
       return "Неверный API-ключ. Проверь ключ в настройках (console.mistral.ai → API Keys).";
     case 402:
+      return "На ключе закончился баланс. Пополни на console.mistral.ai → Billing.";
     case 403:
+      if (b.includes("tier") || b.includes("subscription"))
+        return "Модель недоступна на твоём тарифе Mistral (403). Mistral Large — только для платного тарифа. Выбери Mistral Medium или Small в настройках.";
       return `Доступ запрещён (${status}). Возможно, закончился баланс или ключ без доступа к модели.`;
     case 404:
       return `Модель не найдена (404). Выбери другую модель в настройках. ${body.slice(0, 160)}`;
     case 422:
       return `Сервер не принял запрос (422). Попробуй другой скриншот или модель. ${body.slice(0, 160)}`;
     case 429: {
-      const b = body.toLowerCase();
       if (b.includes("monthly") || b.includes("recharge")) {
         return (
           "Mistral: исчерпан месячный лимит токенов на бесплатном тарифе. " +
@@ -233,8 +240,10 @@ function humanizeError(status: number, body: string): string {
         );
       }
       return (
-        "Mistral: слишком много запросов подряд (429). На бесплатном тарифе лимит ~1 запрос в секунду — " +
-        "подожди минуту и попробуй снова. Автоповторы уже сработали, но лимит всё ещё действует."
+        "Mistral по-прежнему отвечает «429» даже после автоповторов — похоже, на ключе исчерпана " +
+        "квота или лимит запросов равен нулю (проверено: у живых ключей лимит сбрасывается за минуту). " +
+        "Зайди на console.mistral.ai → Billing: проверь баланс, тариф и лимиты ключа. " +
+        "Бесплатная квота обновляется в начале месяца."
       );
     }
     default:
