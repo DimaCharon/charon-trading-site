@@ -80,7 +80,7 @@ export function AnalyzingView({
                 {deep ? "Глубокий анализ графика" : "Анализ графика"}
               </p>
               <p className="text-[11px] text-mist">
-                Pixtral читает свечи и структуру · {elapsed.toFixed(1)} сек
+                ИИ читает свечи и структуру · {elapsed.toFixed(1)} сек
               </p>
             </div>
           </div>
