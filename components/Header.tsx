@@ -16,7 +16,7 @@ export function Header({
   hasHistory: boolean;
 }) {
   const modelLabel =
-    model.replace("-latest", "").replace("mistral-", "").replace("pixtral-", "Pixtral ") || "—";
+    model.replace("-latest", "").replace("mistral-", "").replace("pixtral-", "") || "—";
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/50 bg-ink-950/70 px-4 py-3 backdrop-blur-xl sm:px-6">
@@ -35,7 +35,7 @@ export function Header({
               </span>
             </div>
             <div className="mt-0.5 hidden text-[11px] text-mist sm:block">
-              ИИ-ассистент трейдера · Mistral Pixtral
+              ИИ-ассистент трейдера · Mistral AI
             </div>
           </div>
         </div>
