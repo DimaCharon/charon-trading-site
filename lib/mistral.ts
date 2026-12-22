@@ -155,10 +155,13 @@ export function parseAnalysis(raw: string): Analysis {
 const API_URL = "https://api.mistral.ai/v1/chat/completions";
 
 /* ------------------------------------------------------------------ */
-/* Auto-retry on 429 / 5xx (free Mistral tier has ~1 RPS limits)        */
+/* Auto-retry on 429 / 5xx (free key: 2 requests/min per model)         */
 /* ------------------------------------------------------------------ */
 
-const RETRY_DELAYS_MS = [7000, 15000, 30000];
+// Замерено живыми запросами: на бесплатном ключе Mistral — 2 запроса/мин на модель,
+// окно лимита сбрасывается ~60 сек. Последний автоповтор на t+68с гарантированно
+// перезакрывает минутное окно.
+const RETRY_DELAYS_MS = [8000, 20000, 40000];
 
 export interface RetryInfo {
   attempt: number; // номер только что неудавшейся попытки (с 1)
@@ -240,10 +243,10 @@ function humanizeError(status: number, body: string): string {
         );
       }
       return (
-        "Mistral по-прежнему отвечает «429» даже после автоповторов — похоже, на ключе исчерпана " +
-        "квота или лимит запросов равен нулю (проверено: у живых ключей лимит сбрасывается за минуту). " +
-        "Зайди на console.mistral.ai → Billing: проверь баланс, тариф и лимиты ключа. " +
-        "Бесплатная квота обновляется в начале месяца."
+        "Mistral по-прежнему отвечает «429» даже после автоповторов. На бесплатном ключе лимит — " +
+        "2 запроса в минуту на модель (замерено). Возможно, минута ещё не прошла или на ключе " +
+        "исчерпана квота. Подожди 1–2 минуты и попробуй снова, либо проверь " +
+        "console.mistral.ai → Billing."
       );
     }
     default:
@@ -356,6 +359,26 @@ const LS = {
   mode: "chartmind.mode",
   history: "chartmind.history",
 };
+
+/* Разовая миграция (декабрь 2026): ранее по умолчанию стояли mistral-medium/small и
+   pixtral-large — на бесплатном ключе у них лимит 0 запросов/мин (вечный 429).
+   Переводим сохранённую модель на работающий Ministral 14B. Флаг защищает выбор,
+   сделанный вручную после миграции. */
+try {
+  if (!localStorage.getItem("chartmind.mig2")) {
+    const OLD_MODELS = [
+      "pixtral-large-latest",
+      "mistral-small-latest",
+      "mistral-medium-latest",
+      "mistral-large-latest",
+    ];
+    const saved = localStorage.getItem(LS.model) ?? "";
+    if (OLD_MODELS.includes(saved)) localStorage.setItem(LS.model, "ministral-14b-latest");
+    localStorage.setItem("chartmind.mig2", "1");
+  }
+} catch {
+  /* SSR / приватный режим — миграция повторится на клиенте */
+}
 
 function safeGet(k: string): string | null {
   try {
