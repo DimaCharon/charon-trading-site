@@ -55,29 +55,28 @@ export interface MistralModelOption {
 
 export const MISTRAL_MODELS: MistralModelOption[] = [
   {
-    id: "mistral-large-latest",
-    label: "Mistral Large",
-    hint: "Максимальная точность разбора, для сложных графиков",
-    badge: "Умный",
-  },
-  {
     id: "mistral-medium-latest",
     label: "Mistral Medium",
-    hint: "Баланс скорости и качества — выбор по умолчанию",
+    hint: "Читает скриншоты графиков, лучший баланс качества и скорости — по умолчанию",
     badge: "Баланс",
   },
   {
     id: "mistral-small-latest",
     label: "Mistral Small",
-    hint: "Самый быстрый и дешёвый, для чистых графиков",
+    hint: "Тоже понимает изображения, самый быстрый и экономный по токенам",
     badge: "Быстрый",
   },
   {
-    id: "pixtral-large-latest",
-    label: "Pixtral Large",
-    hint: "Специализированная vision-модель Mistral для изображений",
-    badge: "Vision",
+    id: "mistral-large-latest",
+    label: "Mistral Large",
+    hint: "Нужен платный тариф Mistral — на бесплатном ключе вернёт ошибку 403",
+    badge: "Платный",
   },
 ];
 
 export const DEFAULT_MODEL = "mistral-medium-latest";
+
+/** Проверяет, что модель существует в текущем списке (pixtral-large удалён из API). */
+export function isKnownModel(id: string): boolean {
+  return MISTRAL_MODELS.some((m) => m.id === id);
+}
