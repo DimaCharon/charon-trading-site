@@ -7,7 +7,7 @@ export function FeatureChips() {
     { icon: IconBolt, title: "≈10–30 сек", sub: "анализ скрина" },
     { icon: IconGauge, title: "Вероятность", sub: "LONG / SHORT / WAIT + %" },
     { icon: IconTarget, title: "План сделки", sub: "вход · стоп · тейки · плечо" },
-    { icon: IconClock, title: "Срок сделки", sub: "сколько держать позицию" },
+    { icon: IconClock, title: "Срок сделки", sub: "экспирация Pocket Option: 1 мин – 1 час" },
     { icon: IconLayers, title: "Уровни", sub: "поддержки и сопротивления" },
     { icon: IconShield, title: "Локально", sub: "ключ и история — у тебя" },
   ];
