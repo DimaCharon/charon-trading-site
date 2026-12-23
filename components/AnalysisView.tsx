@@ -189,6 +189,12 @@ export function AnalysisView({
                 <div className="mt-1 text-[11px] text-mist">
                   уверенность: {a.confidence} · волатильность: {a.volatility}
                 </div>
+                {a.duration && a.duration !== "—" && (
+                  <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-current/40 bg-current/10 px-2.5 py-1 text-[12.5px] font-bold tracking-wide">
+                    <IconClock className="size-3.5" />
+                    открыть на {a.duration}
+                  </div>
+                )}
               </div>
             </div>
             <Gauge probability={a.probability} direction={a.direction} size={176} />
