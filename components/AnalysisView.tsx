@@ -17,6 +17,17 @@ import {
   IconTarget,
 } from "./icons";
 
+const POCKET_EXPRIES = ["1 мин", "2 мин", "3 мин", "5 мин", "10 мин", "15 мин", "30 мин", "1 час"];
+
+/** Находит подходящую экспирацию Pocket Option в строке duration от ИИ. */
+function matchExpiry(raw: string): string | null {
+  const s = raw.toLowerCase();
+  if (s.includes("час") || s.includes("60")) return "1 час";
+  const nums = s.match(/\d+/g)?.map(Number) ?? [];
+  const hit = [30, 15, 10, 5, 3, 2, 1].find((n) => nums.includes(n));
+  return hit ? `${hit} мин` : null;
+}
+
 const dirMeta = {
   LONG: {
     label: "LONG",
@@ -88,6 +99,7 @@ export function AnalysisView({
   const [showReasoning, setShowReasoning] = useState(true);
   const d = dirMeta[a.direction];
   const DirIcon = d.icon;
+  const matched = matchExpiry(a.duration);
 
   const planText = [
     `${a.asset} · ${a.timeframe} · цена: ${a.current_price}`,
@@ -97,7 +109,7 @@ export function AnalysisView({
     `Стоп-лосс: ${a.stop_loss}`,
     ...a.take_profits.map((tp, i) => `TP${i + 1}: ${tp.level} (${tp.prob})`),
     `Риск/Прибыль: ${a.risk_reward} · Плечо: ${a.leverage}`,
-    `Срок сделки: ${a.duration}${a.duration_note ? ` — ${a.duration_note}` : ""}`,
+    `На сколько открывать (экспирация Pocket Option): ${a.duration}${a.duration_note ? ` — ${a.duration_note}` : ""}`,
     a.patterns.length ? `Паттерны: ${a.patterns.join("; ")}` : "",
     `Анализ: ChartMind AI (${model}) — не финансовый совет`,
   ]
@@ -236,17 +248,36 @@ export function AnalysisView({
           )}
         </Section>
 
-        {/* duration */}
-        <Section icon={IconClock} title="Сколько держать сделку">
-          <div className="flex items-start gap-3">
+        {/* duration / Pocket Option expiry */}
+        <Section icon={IconClock} title="На сколько открывать сделку">
+          <div className="flex flex-wrap items-center gap-3">
             <div className="rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-center">
-              <div className="text-lg font-black text-accent">{a.duration}</div>
-              <div className="mt-0.5 text-[10px] text-mist">расчёт по таймфрейму {a.timeframe}</div>
+              <div className="text-2xl font-black text-accent">{a.duration}</div>
+              <div className="mt-0.5 text-[10px] text-mist">срок сделки · экспирация</div>
             </div>
-            {a.duration_note && (
-              <p className="text-[13px] leading-relaxed text-mist">{a.duration_note}</p>
-            )}
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <span className="text-[10px] font-semibold tracking-wider text-mist/70 uppercase">
+                доступные сроки на Pocket Option
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {POCKET_EXPRIES.map((e) => (
+                  <span
+                    key={e}
+                    className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                      e === matched
+                        ? "accent-glow border-accent/60 bg-accent/15 text-accent"
+                        : "border-line/60 bg-ink-900/60 text-mist/80"
+                    }`}
+                  >
+                    {e}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
+          {a.duration_note && (
+            <p className="mt-3 text-[13px] leading-relaxed text-mist">{a.duration_note}</p>
+          )}
         </Section>
 
         {/* levels */}
