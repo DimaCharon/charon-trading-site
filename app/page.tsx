@@ -148,11 +148,20 @@ export default function Page() {
       abortRef.current = controller;
 
       try {
+        // обратная связь трейдера → самокалибровка ИИ: отправляем свой реальный винрейт
+        const hist = store.getHistory();
+        const rated = hist.filter((h) => h.feedback && h.analysis.direction !== "WAIT");
+        const stats =
+          rated.length >= 3
+            ? { rated: rated.length, wins: rated.filter((h) => h.feedback === "win").length }
+            : undefined;
+
         const result = await analyzeWithMistral({
           apiKey,
           model,
           imageDataUrl: prepared.dataUrl,
           mode,
+          stats,
           signal: controller.signal,
           onRetry: setRetry,
         });
