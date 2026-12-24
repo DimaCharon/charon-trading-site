@@ -1,4 +1,4 @@
-import { buildPrompt } from "./prompt";
+import { buildPrompt, type TraderStats } from "./prompt";
 import type { Analysis, AnalysisMode, Direction, HistoryItem } from "./types";
 
 /* ------------------------------------------------------------------ */
@@ -259,10 +259,11 @@ export async function analyzeWithMistral(opts: {
   model: string;
   imageDataUrl: string;
   mode: AnalysisMode;
+  stats?: TraderStats;
   signal?: AbortSignal;
   onRetry?: (info: RetryInfo) => void;
 }): Promise<AnalyzeResult> {
-  const { apiKey, model, imageDataUrl, mode, signal, onRetry } = opts;
+  const { apiKey, model, imageDataUrl, mode, stats, signal, onRetry } = opts;
   const started = performance.now();
   const total = RETRY_DELAYS_MS.length + 1;
 
@@ -272,7 +273,7 @@ export async function analyzeWithMistral(opts: {
       {
         role: "user",
         content: [
-          { type: "text", text: buildPrompt(mode) },
+          { type: "text", text: buildPrompt(mode, stats) },
           { type: "image_url", image_url: imageDataUrl },
         ],
       },
