@@ -1,6 +1,7 @@
 "use client";
 
 import type { HistoryItem } from "@/lib/types";
+import { SIGNAL_MIN_PROBABILITY } from "@/lib/types";
 import { IconCheck, IconGauge, IconHistory, IconTrash, IconX } from "./icons";
 
 function timeAgo(ts: number): string {
@@ -28,10 +29,10 @@ function StatsCard({ items }: { items: HistoryItem[] }) {
   const delta = avgProb - winrate;
   const calibration =
     delta >= 10
-      ? `ИИ завышает уверенность на ~${delta} п. — торгуй только сигналы от ${avgProb}% и выше`
+      ? `ИИ завышает уверенность на ~${delta} п. — бери только сигналы от ${SIGNAL_MIN_PROBABILITY}% и выше, слабые пропускай`
       : delta <= -5
         ? `ИИ скромничает (~${-delta} п.) — можно брать сигналы смелее`
-        : "калибровка ИИ близка к честной";
+        : `калибровка близка к честной — бери сигналы от ${SIGNAL_MIN_PROBABILITY}% и выше`;
 
   // винрейт по парам (только с ≥2 отметками)
   const byAsset = new Map<string, { rated: number; wins: number }>();
