@@ -22,6 +22,7 @@ import {
   isKnownModel,
   type Analysis,
   type AnalysisMode,
+  type Feedback,
   type HistoryItem,
 } from "@/lib/types";
 
@@ -41,6 +42,8 @@ type Phase =
       elapsedMs: number;
       model: string;
       demo: boolean;
+      historyId: string | null;
+      feedback: Feedback | null;
     };
 
 export default function Page() {
@@ -78,8 +81,9 @@ export default function Page() {
     () => EMPTY_HISTORY
   );
 
-  const pushHistory = useCallback((item: HistoryItem) => {
-    store.setHistory([item, ...store.getHistory()].slice(0, 12));
+  const onFeedback = useCallback((id: string, feedback: Feedback) => {
+    store.setFeedback(id, feedback);
+    setPhase((p) => (p.kind === "done" ? { ...p, feedback } : p));
   }, []);
 
   const scrollToTop = () =>
@@ -101,6 +105,8 @@ export default function Page() {
         elapsedMs: 2140,
         model: "demo",
         demo: true,
+        historyId: null,
+        feedback: null,
       });
     }, 2400);
   }, []);
@@ -123,6 +129,8 @@ export default function Page() {
           elapsedMs: 0,
           model: "demo",
           demo: true,
+          historyId: null,
+          feedback: null,
         });
         setError(
           "Ключ Mistral не задан — показал демо-разбор этого скрина. Вставь ключ в настройках, и ИИ разберёт твой график по-настоящему."
@@ -148,6 +156,15 @@ export default function Page() {
           signal: controller.signal,
           onRetry: setRetry,
         });
+        const item: HistoryItem = {
+          id: `${Date.now()}`,
+          createdAt: Date.now(),
+          thumb: prepared.thumb,
+          model,
+          elapsedMs: result.elapsedMs,
+          analysis: result.analysis,
+        };
+        store.setHistory([item, ...store.getHistory()].slice(0, 12));
         setPhase({
           kind: "done",
           analysis: result.analysis,
@@ -155,14 +172,8 @@ export default function Page() {
           elapsedMs: result.elapsedMs,
           model,
           demo: false,
-        });
-        pushHistory({
-          id: `${Date.now()}`,
-          createdAt: Date.now(),
-          thumb: prepared.thumb,
-          model,
-          elapsedMs: result.elapsedMs,
-          analysis: result.analysis,
+          historyId: item.id,
+          feedback: null,
         });
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") {
@@ -176,7 +187,7 @@ export default function Page() {
         setRetry(null);
       }
     },
-    [apiKey, mode, model, pushHistory]
+    [apiKey, mode, model]
   );
 
   const onCancel = useCallback(() => {
@@ -192,6 +203,8 @@ export default function Page() {
         elapsedMs: h.elapsedMs,
         model: h.model,
         demo: false,
+        historyId: h.id,
+        feedback: h.feedback ?? null,
       });
       scrollToTop();
     },
@@ -290,6 +303,9 @@ export default function Page() {
               elapsedMs={phase.elapsedMs}
               model={phase.model}
               demo={phase.demo}
+              historyId={phase.historyId}
+              feedback={phase.feedback}
+              onFeedback={onFeedback}
               onNew={newAnalysis}
               onOpenSettings={() => setSettingsOpen(true)}
             />
