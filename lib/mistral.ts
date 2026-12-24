@@ -452,4 +452,12 @@ export const store = {
     }
     store.emit();
   },
+  /** Отметка трейдера «сигнал зашёл / не зашёл» для статистики винрейта. */
+  setFeedback(id: string, feedback: "win" | "loss") {
+    store.setHistory(
+      store.getHistory().map((h) =>
+        h.id === id ? { ...h, feedback, feedbackAt: Date.now() } : h
+      )
+    );
+  },
 };
