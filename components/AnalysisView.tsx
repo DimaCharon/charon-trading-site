@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Analysis, Feedback } from "@/lib/types";
+import { SIGNAL_MIN_PROBABILITY } from "@/lib/types";
 import { Gauge } from "./Gauge";
 import {
   IconAlert,
@@ -246,6 +247,21 @@ export function AnalysisView({
             </span>
           </div>
         </div>
+
+        {/* quality gate: слабый сигнал — не входить */}
+        {a.direction !== "WAIT" && a.probability < SIGNAL_MIN_PROBABILITY && (
+          <div className="rounded-2xl border border-gold/40 bg-gold/5 p-4">
+            <h3 className="flex items-center gap-2 text-[12px] font-bold tracking-wide text-gold uppercase">
+              <IconAlert className="size-4" />
+              Слабый сигнал ({a.probability}%) — лучше пропустить
+            </h3>
+            <p className="mt-1.5 text-[12.5px] leading-relaxed text-snow/85">
+              Порог — {SIGNAL_MIN_PROBABILITY}%: при выплате 92% такие сигналы статистически не
+              окупаются. Пропусти и жди A+ сетап (тренд + уровень + подтверждающая свеча +
+              индикаторы) — на них и рождается винрейт.
+            </p>
+          </div>
+        )}
 
         {/* trade plan */}
         <Section icon={IconTarget} title="План сделки">
