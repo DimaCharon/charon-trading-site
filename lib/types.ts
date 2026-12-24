@@ -1,5 +1,8 @@
 export type Direction = "LONG" | "SHORT" | "WAIT";
 
+/** Отметка трейдера: зашёл сигнал или нет. */
+export type Feedback = "win" | "loss";
+
 export interface TakeProfit {
   level: string;
   prob: string;
@@ -42,6 +45,8 @@ export interface HistoryItem {
   model: string;
   elapsedMs: number;
   analysis: Analysis;
+  feedback?: Feedback;
+  feedbackAt?: number;
 }
 
 export type AnalysisMode = "fast" | "deep";
