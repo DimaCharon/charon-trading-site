@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import type { Analysis } from "@/lib/types";
+import type { Analysis, Feedback } from "@/lib/types";
 import { Gauge } from "./Gauge";
 import {
   IconAlert,
   IconArrowDown,
   IconArrowUp,
   IconChart,
+  IconCheck,
   IconClock,
   IconCopy,
   IconGauge,
@@ -15,6 +16,7 @@ import {
   IconLayers,
   IconPattern,
   IconTarget,
+  IconX,
 } from "./icons";
 
 const POCKET_EXPRIES = ["1 мин", "2 мин", "3 мин", "5 мин", "10 мин", "15 мин", "30 мин", "1 час"];
@@ -84,6 +86,9 @@ export function AnalysisView({
   elapsedMs,
   model,
   demo,
+  historyId,
+  feedback,
+  onFeedback,
   onNew,
   onOpenSettings,
 }: {
@@ -92,6 +97,9 @@ export function AnalysisView({
   elapsedMs: number;
   model: string;
   demo: boolean;
+  historyId?: string | null;
+  feedback?: Feedback | null;
+  onFeedback?: (id: string, feedback: Feedback) => void;
   onNew: () => void;
   onOpenSettings: () => void;
 }) {
@@ -170,6 +178,36 @@ export function AnalysisView({
               <IconKey className="size-4" />
               Вставить ключ для живого анализа
             </button>
+          )}
+          {historyId && onFeedback && !demo && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] text-mist">Сигнал зашёл?</span>
+              <button
+                onClick={() => onFeedback(historyId, "win")}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-semibold transition active:scale-95 ${
+                  feedback === "win"
+                    ? "border-long/60 bg-long/15 text-long"
+                    : "border-line text-mist hover:border-long/50 hover:text-long"
+                }`}
+              >
+                <IconCheck className="size-4" />
+                Зашёл
+              </button>
+              <button
+                onClick={() => onFeedback(historyId, "loss")}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[13px] font-semibold transition active:scale-95 ${
+                  feedback === "loss"
+                    ? "border-short/60 bg-short/15 text-short"
+                    : "border-line text-mist hover:border-short/50 hover:text-short"
+                }`}
+              >
+                <IconX className="size-4" />
+                Не зашёл
+              </button>
+              {feedback && (
+                <span className="text-[11px] text-mist/70">учтено в статистике</span>
+              )}
+            </div>
           )}
         </div>
       </div>
