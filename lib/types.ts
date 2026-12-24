@@ -3,6 +3,9 @@ export type Direction = "LONG" | "SHORT" | "WAIT";
 /** Отметка трейдера: зашёл сигнал или нет. */
 export type Feedback = "win" | "loss";
 
+/** Минимальная вероятность, ниже которой сигнал считается слабым и не годится для входа. */
+export const SIGNAL_MIN_PROBABILITY = 66;
+
 export interface TakeProfit {
   level: string;
   prob: string;
