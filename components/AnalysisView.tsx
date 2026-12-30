@@ -108,7 +108,7 @@ export function AnalysisView({
   const [showReasoning, setShowReasoning] = useState(true);
   const d = dirMeta[a.direction];
   const DirIcon = d.icon;
-  const matched = matchExpiry(a.duration);
+  const matched = a.direction === "WAIT" ? null : matchExpiry(a.duration);
 
   const planText = [
     `${a.asset} · ${a.timeframe} · цена: ${a.current_price}`,
@@ -228,7 +228,7 @@ export function AnalysisView({
                 <div className="mt-1 text-[11px] text-mist">
                   уверенность: {a.confidence} · волатильность: {a.volatility}
                 </div>
-                {a.duration && a.duration !== "—" && (
+                {a.direction !== "WAIT" && a.duration && a.duration !== "—" && (
                   <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-current/40 bg-current/10 px-2.5 py-1 text-[12.5px] font-bold tracking-wide">
                     <IconClock className="size-3.5" />
                     открыть на {a.duration}
@@ -309,10 +309,10 @@ export function AnalysisView({
         </Section>
 
         {/* duration / Pocket Option expiry */}
-        <Section icon={IconClock} title="На сколько открывать сделку">
+        <Section icon={IconClock} title={a.direction === "WAIT" ? "Ожидание подтверждения" : "Срок сценария"}>
           <div className="flex flex-wrap items-center gap-3">
             <div className="rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-center">
-              <div className="text-2xl font-black text-accent">{a.duration}</div>
+              <div className="text-2xl font-black text-accent">{a.direction === "WAIT" ? "—" : a.duration}</div>
               <div className="mt-0.5 text-[10px] text-mist">срок сделки · экспирация</div>
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">

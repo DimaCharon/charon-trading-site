@@ -1,3 +1,4 @@
+import { SIGNAL_MIN_PROBABILITY } from "./types";
 import { buildPrompt, type TraderStats } from "./prompt";
 import type { Analysis, AnalysisMode, Direction, HistoryItem } from "./types";
 
@@ -98,6 +99,12 @@ export function parseAnalysis(raw: string): Analysis {
   if (!Number.isFinite(probability)) probability = 50;
   probability = Math.min(99, Math.max(1, Math.round(probability)));
 
+  const duration = String(json.duration ?? "").trim();
+  const validTime = /^(?:(?:1|2|3|5|10|15|30) мин|1 час)$/.test(duration);
+  const readable = [json.asset,json.timeframe,json.entry,json.current_price].every(v =>
+    (typeof v === "string" || typeof v === "number") && !!String(v).trim() &&
+    !/^(?:—|-|нет|unknown|n\/a|не вид|не определ|неизвест)/i.test(String(v).trim()));
+  const wait = direction === "WAIT" || !readable || !validTime || probability < SIGNAL_MIN_PROBABILITY;
   const tpsRaw = Array.isArray(json.take_profits) ? json.take_profits : [];
   const take_profits = tpsRaw
     .map((tp: unknown) => {
@@ -126,7 +133,7 @@ export function parseAnalysis(raw: string): Analysis {
     asset: String(json.asset ?? "не определён"),
     timeframe: String(json.timeframe ?? "не видно"),
     current_price: String(json.current_price ?? "не видно"),
-    direction,
+    direction: wait ? "WAIT" : direction,
     probability,
     confidence: String(json.confidence ?? "средняя"),
     trend: String(json.trend ?? "не определён"),
@@ -145,6 +152,12 @@ export function parseAnalysis(raw: string): Analysis {
     resistances: asStrings(json.resistances),
     reasoning: String(json.reasoning ?? ""),
     warnings: asStrings(json.warnings),
+    ...(wait ? {
+      entry:"—",entry_type:"ожидание",duration:"—",take_profits:[],stop_loss:"—",risk_reward:"—",leverage:"—",
+      duration_note: direction === "WAIT" ? "Дождитесь следующей закрытой свечи и обновите снимок." :
+        !readable ? "Проверьте видимость актива, цены, точки входа и таймфрейма." :
+        !validTime ? "Срок не распознан." : "Оценка ниже порога.",
+    } : {}),
   };
 }
 

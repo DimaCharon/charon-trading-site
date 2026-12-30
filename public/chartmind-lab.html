@@ -1,0 +1,800 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ChartMind • Лаборатория M1</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;background:#090f1d;color:#eef6ff;font:16px/1.5 system-ui;padding:24px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #273449;padding-bottom:18px}b,a{color:#61e5c1}a{text-decoration:none}h1{font-size:clamp(30px,5vw,52px);line-height:1.1;margin-bottom:12px;letter-spacing:-.04em}p,small{color:#b4c4d9}section,article{background:#121d30;border:1px solid #263751;border-radius:20px;padding:20px;margin-top:18px}button,select,label{font:inherit;font-weight:600;background:#203450;color:white;padding:10px 14px;border:0;border-radius:10px;cursor:pointer}button.main{background:#69e8c5;color:#082620}button:disabled{opacity:.45}canvas{width:100%;margin:16px 0;border-radius:12px}#call{font-size:24px}h2{font-size:21px;margin:6px 0}table{width:100%;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:7px;border-bottom:1px solid #293953}td:first-child,th:first-child{text-align:left}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}input{max-width:100%}summary{cursor:pointer} @media(max-width:740px){body{padding:12px}.grid{display:block}section,article{padding:12px}button,select,label{font-size:14px}}
+</style>
+<header><strong>◈ ChartMind AI　<b>LAB</b></strong><a href="./">К анализу скриншота ↗</a></header>
+<h1>Проверка сигнала на M1</h1><p>Проверьте решение до появления следующих свечей. Выберите синтетический рынок или откройте свой JSON PocketLab. Расчёты выполняются в браузере.</p>
+<section><div class="row"><select id="scene" aria-label="Сценарий"><option>Тренд и развороты</option><option>Случайные движения</option></select><button id="restart">Сначала</button><button id="save">Снимок PNG ↓</button></div>
+<canvas id="chart" width="1200" height="494"></canvas>
+<div class="row"><b id="call" role="status"></b><button class="main" id="step">Открыть следующие свечи →</button></div>
+<p id="info"></p><small id="score"></small>
+</section>
+<section><h2>Кадры симулятора</h2><small>Два сценария после 20 шагов. Начальное значение генератора 81254. Цены синтетические.</small><svg role="img" aria-label="Тренд и развороты" viewBox="0 0 1200 494" style="width:100%;margin-top:12px"><rect x="0" y="0" width="1200" height="494" fill="#0a1323"/><text x="28" y="44" font-size="22" font-family="sans-serif" fill="#b4c4d9">ChartMind   /   Симулятор   /   Тренд и развороты   ·   M1</text><text x="920" y="44" font-size="22" font-family="sans-serif" fill="#61e5c1">CALL · 3 мин</text><rect x="24" y="92" width="1020" height="1" fill="#21334b"/><text x="1052" y="99" font-size="22" font-family="sans-serif" fill="#b4c4d9">113.54515</text><rect x="24" y="167" width="1020" height="1" fill="#21334b"/><text x="1052" y="174" font-size="22" font-family="sans-serif" fill="#b4c4d9">112.25541</text><rect x="24" y="242" width="1020" height="1" fill="#21334b"/><text x="1052" y="249" font-size="22" font-family="sans-serif" fill="#b4c4d9">110.96566</text><rect x="24" y="317" width="1020" height="1" fill="#21334b"/><text x="1052" y="324" font-size="22" font-family="sans-serif" fill="#b4c4d9">109.67592</text><rect x="24" y="392" width="1020" height="1" fill="#21334b"/><text x="1052" y="399" font-size="22" font-family="sans-serif" fill="#b4c4d9">108.38617</text><rect x="32" y="188.38203785678064" width="2" height="2.8056188700126654" fill="#55dfb4"/><rect x="28" y="190.32341923081532" width="10" height="2" fill="#55dfb4"/><rect x="48.4" y="187.25259922139767" width="2" height="3.7565750215481444" fill="#55dfb4"/><rect x="44.4" y="188.4099530889914" width="10" height="2" fill="#55dfb4"/><rect x="64.8" y="187.21824554934065" width="2" height="2.5002786628967044" fill="#ff7688"/><rect x="60.8" y="188.4099530889914" width="10" height="2" fill="#ff7688"/><rect x="81.19999999999999" y="183.779464143027" width="2" height="6.037349526147523" fill="#55dfb4"/><rect x="77.19999999999999" y="185.8126530408092" width="10" height="3.0798025677842134" fill="#55dfb4"/><rect x="97.6" y="185.36613118069783" width="2" height="8.932623292171826" fill="#ff7688"/><rect x="93.6" y="185.8126530408092" width="10" height="6.434298671930492" fill="#ff7688"/><rect x="114" y="192.16715210916541" width="2" height="6.415596337577313" fill="#ff7688"/><rect x="110" y="192.2469517127397" width="10" height="4.270703330097831" fill="#ff7688"/><rect x="130.39999999999998" y="195.2122874770973" width="2" height="14.391246123221919" fill="#ff7688"/><rect x="126.39999999999998" y="196.51765504283753" width="10" height="11.345670653509757" fill="#ff7688"/><rect x="146.79999999999998" y="206.87613038800933" width="2" height="23.389318275824536" fill="#ff7688"/><rect x="142.79999999999998" y="207.8633256963473" width="10" height="21.95585235203987" fill="#ff7688"/><rect x="163.2" y="229.44436433220844" width="2" height="12.089201479595431" fill="#ff7688"/><rect x="159.2" y="229.81917804838716" width="10" height="11.578452414925039" fill="#ff7688"/><rect x="179.6" y="240.16716456083572" width="2" height="7.908820318683894" fill="#ff7688"/><rect x="175.6" y="241.3976304633122" width="10" height="6.35975196955323" fill="#ff7688"/><rect x="196" y="247.34254382385123" width="2" height="7.7460020900444135" fill="#ff7688"/><rect x="192" y="247.75738243286543" width="10" height="7.063851040180481" fill="#ff7688"/><rect x="212.39999999999998" y="253.01079217774858" width="2" height="9.424219926073278" fill="#ff7688"/><rect x="208.39999999999998" y="254.8212334730459" width="10" height="5.955111292954001" fill="#ff7688"/><rect x="228.79999999999998" y="258.6200648570192" width="2" height="15.893937671112155" fill="#ff7688"/><rect x="224.79999999999998" y="260.7763447659999" width="10" height="12.848981356516106" fill="#ff7688"/><rect x="245.2" y="272.9394000559844" width="2" height="9.326402080644527" fill="#ff7688"/><rect x="241.2" y="273.625326122516" width="10" height="7.774834169988253" fill="#ff7688"/><rect x="261.59999999999997" y="281.14738172315145" width="2" height="13.313502301939991" fill="#ff7688"/><rect x="257.59999999999997" y="281.40016029250427" width="10" height="11.408802678159702" fill="#ff7688"/><rect x="278" y="292.4878442706444" width="2" height="6.9096027455127" fill="#ff7688"/><rect x="274" y="292.80896297066397" width="10" height="4.377019108909508" fill="#ff7688"/><rect x="294.4" y="293.60992003230035" width="2" height="4.575183152102284" fill="#55dfb4"/><rect x="290.4" y="295.0820376532796" width="10" height="2.1039444262938787" fill="#55dfb4"/><rect x="310.79999999999995" y="294.4274727997613" width="2" height="22.403689820102954" fill="#ff7688"/><rect x="306.79999999999995" y="295.0820376532796" width="10" height="20.3220248344457" fill="#ff7688"/><rect x="327.2" y="315.10783197045714" width="2" height="14.67215283080401" fill="#ff7688"/><rect x="323.2" y="315.4040624877253" width="10" height="12.42391780897691" fill="#ff7688"/><rect x="343.59999999999997" y="326.3763089605151" width="2" height="16.2998481396196" fill="#ff7688"/><rect x="339.59999999999997" y="327.8279802967022" width="10" height="13.708596808305401" fill="#ff7688"/><rect x="360" y="340.7892432591078" width="2" height="17.68624943659438" fill="#ff7688"/><rect x="356" y="341.5365771050076" width="10" height="15.587072073498291" fill="#ff7688"/><rect x="376.4" y="356.6350667353728" width="2" height="27.682660459177043" fill="#ff7688"/><rect x="372.4" y="357.1236491785059" width="10" height="26.09181391271329" fill="#ff7688"/><rect x="392.79999999999995" y="381.3193510572517" width="2" height="8.444570714913368" fill="#ff7688"/><rect x="388.79999999999995" y="383.2154630912192" width="10" height="6.0304481555660345" fill="#ff7688"/><rect x="409.2" y="388.5062067005599" width="2" height="2.6992186068007413" fill="#ff7688"/><rect x="405.2" y="389.2459112467852" width="10" height="2" fill="#ff7688"/><rect x="425.59999999999997" y="377.55192728756055" width="2" height="14.448072712439455" fill="#55dfb4"/><rect x="421.59999999999997" y="378.51709262746454" width="10" height="12.593243706384897" fill="#55dfb4"/><rect x="441.99999999999994" y="377.34414011836463" width="2" height="6.120692390468207" fill="#ff7688"/><rect x="437.99999999999994" y="378.51709262746454" width="10" height="3.8589898182204365" fill="#ff7688"/><rect x="458.4" y="356.70884680726425" width="2" height="27.3925627090523" fill="#55dfb4"/><rect x="454.4" y="358.5052610118228" width="10" height="23.870821433862147" fill="#55dfb4"/><rect x="474.79999999999995" y="356.54868500207346" width="2" height="5.041824910952414" fill="#ff7688"/><rect x="470.79999999999995" y="358.5052610118228" width="10" height="2" fill="#ff7688"/><rect x="491.19999999999993" y="358.8366537747773" width="2" height="13.71826127337954" fill="#ff7688"/><rect x="487.19999999999993" y="360.22532869039077" width="10" height="10.956669357751366" fill="#ff7688"/><rect x="507.59999999999997" y="364.4499338405647" width="2" height="8.393298650902409" fill="#55dfb4"/><rect x="503.59999999999997" y="366.3344225452786" width="10" height="4.847575502863549" fill="#55dfb4"/><rect x="524" y="356.79987127893077" width="2" height="11.823931629119897" fill="#55dfb4"/><rect x="520" y="358.5561081712589" width="10" height="7.778314374019658" fill="#55dfb4"/><rect x="540.4" y="341.93848381402415" width="2" height="18.384919618429706" fill="#55dfb4"/><rect x="536.4" y="342.84920092585287" width="10" height="15.706907245406057" fill="#55dfb4"/><rect x="556.8" y="324.27539365411786" width="2" height="19.620677622284063" fill="#55dfb4"/><rect x="552.8" y="324.74120558864" width="10" height="18.107995337212856" fill="#55dfb4"/><rect x="573.1999999999999" y="320.67069519278914" width="2" height="4.676741934379265" fill="#55dfb4"/><rect x="569.1999999999999" y="321.0309527148894" width="10" height="3.710252873750619" fill="#55dfb4"/><rect x="589.5999999999999" y="317.95214101289633" width="2" height="3.6956025877554453" fill="#55dfb4"/><rect x="585.5999999999999" y="319.04437326440126" width="10" height="2" fill="#55dfb4"/><rect x="606" y="308.1862217554699" width="2" height="11.560817979250544" fill="#55dfb4"/><rect x="602" y="309.14084174240253" width="10" height="9.90353152199873" fill="#55dfb4"/><rect x="622.4" y="296.65557462992706" width="2" height="12.490484001192272" fill="#55dfb4"/><rect x="618.4" y="297.7354735551285" width="10" height="11.405368187274007" fill="#55dfb4"/><rect x="638.8" y="292.9788244785266" width="2" height="5.9743664060816855" fill="#55dfb4"/><rect x="634.8" y="293.07074637124776" width="10" height="4.664727183880757" fill="#55dfb4"/><rect x="655.1999999999999" y="276.3396992865247" width="2" height="16.829420959447248" fill="#55dfb4"/><rect x="651.1999999999999" y="276.35730287199993" width="10" height="16.71344349924783" fill="#55dfb4"/><rect x="671.5999999999999" y="266.6013693573642" width="2" height="11.444261827606397" fill="#55dfb4"/><rect x="667.5999999999999" y="267.30109321507473" width="10" height="9.056209656925205" fill="#55dfb4"/><rect x="688" y="263.69451854561635" width="2" height="4.682971210480957" fill="#55dfb4"/><rect x="684" y="264.3231254590226" width="10" height="2.9779677560521236" fill="#55dfb4"/><rect x="704.4" y="260.39266310976916" width="2" height="5.253715615370822" fill="#55dfb4"/><rect x="700.4" y="260.42428174896827" width="10" height="3.8988437100543365" fill="#55dfb4"/><rect x="720.8" y="246.9563300157119" width="2" height="15.559642409256924" fill="#55dfb4"/><rect x="716.8" y="247.3229096672512" width="10" height="13.101372081717074" fill="#55dfb4"/><rect x="737.1999999999999" y="234.8741053527755" width="2" height="13.674169487652193" fill="#55dfb4"/><rect x="733.1999999999999" y="236.89693395166537" width="10" height="10.425975715585821" fill="#55dfb4"/><rect x="753.5999999999999" y="236.40199962612178" width="2" height="3.672307272325696" fill="#ff7688"/><rect x="749.5999999999999" y="236.89693395166537" width="10" height="2" fill="#ff7688"/><rect x="769.9999999999999" y="220.93292752988134" width="2" height="17.391096958971616" fill="#55dfb4"/><rect x="765.9999999999999" y="222.16043460990952" width="10" height="15.64266892884092" fill="#55dfb4"/><rect x="786.4" y="216.21490295318932" width="2" height="7.150185953899694" fill="#55dfb4"/><rect x="782.4" y="216.39386153829923" width="10" height="5.766573071610281" fill="#55dfb4"/><rect x="802.8" y="184.3658839661465" width="2" height="33.33943996726262" fill="#55dfb4"/><rect x="798.8" y="185.33154221331742" width="10" height="31.062319324981814" fill="#55dfb4"/><rect x="819.1999999999999" y="165.07882742563825" width="2" height="20.92477594798055" fill="#55dfb4"/><rect x="815.1999999999999" y="165.35281324974144" width="10" height="19.978728963575975" fill="#55dfb4"/><rect x="835.5999999999999" y="165.0933237476704" width="2" height="1.139545277658641" fill="#ff7688"/><rect x="831.5999999999999" y="165.35281324974144" width="10" height="2" fill="#ff7688"/><rect x="851.9999999999999" y="165.51189151950544" width="2" height="8.217285557406626" fill="#ff7688"/><rect x="847.9999999999999" y="165.64708599800193" width="10" height="7.356806456552221" fill="#ff7688"/><rect x="868.4" y="171.53383342040954" width="2" height="10.787887666547846" fill="#ff7688"/><rect x="864.4" y="173.00389245455415" width="10" height="8.2419528236166" fill="#ff7688"/><rect x="884.8" y="180.3939636530143" width="2" height="15.254438995837262" fill="#ff7688"/><rect x="880.8" y="181.24584527817075" width="10" height="14.089189887762757" fill="#ff7688"/><rect x="901.1999999999999" y="185.88404672305438" width="2" height="9.623534822401268" fill="#55dfb4"/><rect x="897.1999999999999" y="186.28822608833218" width="10" height="9.046809077601324" fill="#55dfb4"/><rect x="917.5999999999999" y="184.9233747462" width="2" height="2.859923523348101" fill="#55dfb4"/><rect x="913.5999999999999" y="185.79468834780187" width="10" height="2" fill="#55dfb4"/><rect x="933.9999999999999" y="180.66820750748067" width="2" height="5.48228572559924" fill="#55dfb4"/><rect x="929.9999999999999" y="182.42543690115218" width="10" height="3.3692514466496846" fill="#55dfb4"/><rect x="950.3999999999999" y="160.6627114906483" width="2" height="22.66425487653808" fill="#55dfb4"/><rect x="946.3999999999999" y="162.1346532908373" width="10" height="20.29078361031489" fill="#55dfb4"/><rect x="966.8" y="148.94500060391877" width="2" height="14.99455333700152" fill="#55dfb4"/><rect x="962.8" y="151.2034752051726" width="10" height="10.931178085664698" fill="#55dfb4"/><rect x="983.1999999999999" y="127.45426213592333" width="2" height="25.591607160080486" fill="#55dfb4"/><rect x="979.1999999999999" y="128.47725208231412" width="10" height="22.72622312285847" fill="#55dfb4"/><rect x="999.5999999999999" y="115.294985983983" width="2" height="15.276110840595152" fill="#55dfb4"/><rect x="995.5999999999999" y="116.72959585800515" width="10" height="11.747656224308969" fill="#55dfb4"/><rect x="1015.9999999999999" y="110.82056113629534" width="2" height="6.538843177375611" fill="#55dfb4"/><rect x="1011.9999999999999" y="112.91181197924305" width="10" height="3.8177838787621" fill="#55dfb4"/><rect x="1032.3999999999999" y="92" width="2" height="21.788467238374267" fill="#55dfb4"/><rect x="1028.3999999999999" y="93.2617504329989" width="10" height="19.65006154624416" fill="#55dfb4"/><text x="28" y="458" font-size="22" font-family="sans-serif" fill="#b4c4d9">Закрыто свечей 132    /    2026-02-01 02:12 UTC</text><text x="920" y="458" font-size="22" font-family="sans-serif" fill="#b4c4d9">W 8     L 3     = 0</text></svg><svg role="img" aria-label="Случайные движения" viewBox="0 0 1200 494" style="width:100%;margin-top:12px"><rect x="0" y="0" width="1200" height="494" fill="#0a1323"/><text x="28" y="44" font-size="22" font-family="sans-serif" fill="#b4c4d9">ChartMind   /   Симулятор   /   Случайные движения   ·   M1</text><text x="920" y="44" font-size="22" font-family="sans-serif" fill="#61e5c1">WAIT · пропуск</text><rect x="24" y="92" width="1020" height="1" fill="#21334b"/><text x="1052" y="99" font-size="22" font-family="sans-serif" fill="#b4c4d9">100.75041</text><rect x="24" y="167" width="1020" height="1" fill="#21334b"/><text x="1052" y="174" font-size="22" font-family="sans-serif" fill="#b4c4d9">100.28438</text><rect x="24" y="242" width="1020" height="1" fill="#21334b"/><text x="1052" y="249" font-size="22" font-family="sans-serif" fill="#b4c4d9">99.81835</text><rect x="24" y="317" width="1020" height="1" fill="#21334b"/><text x="1052" y="324" font-size="22" font-family="sans-serif" fill="#b4c4d9">99.35231</text><rect x="24" y="392" width="1020" height="1" fill="#21334b"/><text x="1052" y="399" font-size="22" font-family="sans-serif" fill="#b4c4d9">98.88628</text><rect x="32" y="92" width="2" height="24.443642862474235" fill="#ff7688"/><rect x="28" y="95.68216696123949" width="10" height="16.11568289833849" fill="#ff7688"/><rect x="48.4" y="109.184815898544" width="2" height="28.447293041438854" fill="#ff7688"/><rect x="44.4" y="111.79784985957798" width="10" height="21.18468444030907" fill="#ff7688"/><rect x="64.8" y="127.44674709419519" width="2" height="36.010343105442246" fill="#ff7688"/><rect x="60.8" y="132.98253429988705" width="10" height="26.03626506213348" fill="#ff7688"/><rect x="81.19999999999999" y="152.3401139565626" width="2" height="11.08803009923139" fill="#55dfb4"/><rect x="77.19999999999999" y="153.19740057771511" width="10" height="5.821398784305416" fill="#55dfb4"/><rect x="97.6" y="149.03183231839552" width="2" height="10.258974843166186" fill="#55dfb4"/><rect x="93.6" y="149.9017140676079" width="10" height="3.2956865101072026" fill="#55dfb4"/><rect x="114" y="149.07230028831577" width="2" height="38.84770915480661" fill="#ff7688"/><rect x="110" y="149.9017140676079" width="10" height="37.41294156895256" fill="#ff7688"/><rect x="130.39999999999998" y="186.21554872723047" width="2" height="11.270573606788844" fill="#ff7688"/><rect x="126.39999999999998" y="187.31465563656047" width="10" height="5.160890244484534" fill="#ff7688"/><rect x="146.79999999999998" y="188.3880468730736" width="2" height="31.214692955049998" fill="#ff7688"/><rect x="142.79999999999998" y="192.475545881045" width="10" height="21.641139077281252" fill="#ff7688"/><rect x="163.2" y="209.61003973574586" width="2" height="21.547086739875482" fill="#ff7688"/><rect x="159.2" y="214.11668495832626" width="10" height="15.139028259134761" fill="#ff7688"/><rect x="179.6" y="228.74828380992545" width="2" height="30.640562849914033" fill="#ff7688"/><rect x="175.6" y="229.25571321746102" width="10" height="24.209044028155688" fill="#ff7688"/><rect x="196" y="249.36668224315528" width="2" height="11.371849980494545" fill="#ff7688"/><rect x="192" y="253.4647572456167" width="10" height="6.427869325233047" fill="#ff7688"/><rect x="212.39999999999998" y="253.56270385244346" width="2" height="16.556187358518002" fill="#ff7688"/><rect x="208.39999999999998" y="259.89262657084976" width="10" height="5.23276718015876" fill="#ff7688"/><rect x="228.79999999999998" y="261.3365867853561" width="2" height="36.39496399031606" fill="#ff7688"/><rect x="224.79999999999998" y="265.1253937510085" width="10" height="30.895204014710032" fill="#ff7688"/><rect x="245.2" y="289.7334896112868" width="2" height="31.043377510729613" fill="#ff7688"/><rect x="241.2" y="296.02059776571855" width="10" height="18.92195339862792" fill="#ff7688"/><rect x="261.59999999999997" y="311.6071373309579" width="2" height="9.118350584364578" fill="#ff7688"/><rect x="257.59999999999997" y="314.94255116434647" width="10" height="2" fill="#ff7688"/><rect x="278" y="303.3389326095666" width="2" height="13.242543404098853" fill="#55dfb4"/><rect x="274" y="308.7638554955032" width="10" height="7.680593688257943" fill="#55dfb4"/><rect x="294.4" y="306.68608781103944" width="2" height="2.522130793458757" fill="#55dfb4"/><rect x="290.4" y="307.22436819409785" width="10" height="2" fill="#55dfb4"/><rect x="310.79999999999995" y="299.68041554475315" width="2" height="10.962638697357079" fill="#55dfb4"/><rect x="306.79999999999995" y="301.8647607529309" width="10" height="5.359607441166929" fill="#55dfb4"/><rect x="327.2" y="267.3694529683043" width="2" height="35.66239090635685" fill="#55dfb4"/><rect x="323.2" y="272.85706197631384" width="10" height="29.007698776617076" fill="#55dfb4"/><rect x="343.59999999999997" y="270.58591543953173" width="2" height="20.719277572564977" fill="#ff7688"/><rect x="339.59999999999997" y="272.85706197631384" width="10" height="15.300326534034184" fill="#ff7688"/><rect x="360" y="283.3557503134618" width="2" height="10.256924825214298" fill="#ff7688"/><rect x="356" y="288.157388510348" width="10" height="2" fill="#ff7688"/><rect x="376.4" y="240.07267534453334" width="2" height="54.1173424041244" fill="#55dfb4"/><rect x="372.4" y="244.35459765480388" width="10" height="45.557625509917585" fill="#55dfb4"/><rect x="392.79999999999995" y="238.98182347120422" width="2" height="32.03039844806614" fill="#ff7688"/><rect x="388.79999999999995" y="244.35459765480388" width="10" height="25.97316084981489" fill="#ff7688"/><rect x="409.2" y="267.12478094221757" width="2" height="27.485761485787066" fill="#ff7688"/><rect x="405.2" y="270.32775850461877" width="10" height="22.38495649250268" fill="#ff7688"/><rect x="425.59999999999997" y="289.41466362552" width="2" height="34.59999803816521" fill="#ff7688"/><rect x="421.59999999999997" y="292.71271499712145" width="10" height="29.01580128219939" fill="#ff7688"/><rect x="441.99999999999994" y="316.1016647155382" width="2" height="27.34213277667112" fill="#ff7688"/><rect x="437.99999999999994" y="321.72851627932084" width="10" height="19.157119694128767" fill="#ff7688"/><rect x="458.4" y="329.7763368435318" width="2" height="16.78766456955026" fill="#55dfb4"/><rect x="454.4" y="331.0120863745131" width="10" height="9.873549598936506" fill="#55dfb4"/><rect x="474.79999999999995" y="314.92993984169925" width="2" height="21.79729383752135" fill="#55dfb4"/><rect x="470.79999999999995" y="315.15078529518917" width="10" height="15.861301079323937" fill="#55dfb4"/><rect x="491.19999999999993" y="311.5381797293174" width="2" height="12.14730751772072" fill="#ff7688"/><rect x="487.19999999999993" y="315.15078529518917" width="10" height="3.7186754742045878" fill="#ff7688"/><rect x="507.59999999999997" y="316.13739712762424" width="2" height="37.04947790538881" fill="#ff7688"/><rect x="503.59999999999997" y="318.86946076939375" width="10" height="33.08236005240667" fill="#ff7688"/><rect x="524" y="350.91452362462024" width="2" height="5.776397506837725" fill="#ff7688"/><rect x="520" y="351.9518208218004" width="10" height="4.3628991465153035" fill="#ff7688"/><rect x="540.4" y="342.8295471579811" width="2" height="14.366905283464234" fill="#55dfb4"/><rect x="536.4" y="346.2348623232781" width="10" height="10.079857645037634" fill="#55dfb4"/><rect x="556.8" y="336.95553318916194" width="2" height="10.019116483660753" fill="#55dfb4"/><rect x="552.8" y="338.10359930264264" width="10" height="8.131263020635458" fill="#55dfb4"/><rect x="573.1999999999999" y="321.8935008958792" width="2" height="20.80046131588574" fill="#55dfb4"/><rect x="569.1999999999999" y="326.9038983285489" width="10" height="11.19970097409373" fill="#55dfb4"/><rect x="589.5999999999999" y="320.93639231322675" width="2" height="16.30600732930401" fill="#ff7688"/><rect x="585.5999999999999" y="326.9038983285489" width="10" height="7.8790887979643" fill="#ff7688"/><rect x="606" y="326.7210695443868" width="2" height="10.45758193461296" fill="#55dfb4"/><rect x="602" y="328.61937036843364" width="10" height="6.16361675807957" fill="#55dfb4"/><rect x="622.4" y="327.91980551747196" width="2" height="9.164650808960687" fill="#ff7688"/><rect x="618.4" y="328.61937036843364" width="10" height="3.893393392448502" fill="#ff7688"/><rect x="638.8" y="316.05699546092103" width="2" height="22.57599891416521" fill="#55dfb4"/><rect x="634.8" y="316.9456916668348" width="10" height="15.567072094047319" fill="#55dfb4"/><rect x="655.1999999999999" y="279.3684624302978" width="2" height="40.34229752765776" fill="#55dfb4"/><rect x="651.1999999999999" y="283.44254887977354" width="10" height="33.50314278706128" fill="#55dfb4"/><rect x="671.5999999999999" y="281.6310402326261" width="2" height="34.32175052922844" fill="#ff7688"/><rect x="667.5999999999999" y="283.44254887977354" width="10" height="28.560741361514715" fill="#ff7688"/><rect x="688" y="311.18347209691973" width="2" height="12.924717009062249" fill="#ff7688"/><rect x="684" y="312.00329024128825" width="10" height="6.702725160632497" fill="#ff7688"/><rect x="704.4" y="314.68851405857134" width="2" height="17.42936480826654" fill="#ff7688"/><rect x="700.4" y="318.70601540192075" width="10" height="10.258075105837179" fill="#ff7688"/><rect x="720.8" y="326.89584361537334" width="2" height="21.266231276712745" fill="#ff7688"/><rect x="716.8" y="328.96409050775793" width="10" height="15.456756593333068" fill="#ff7688"/><rect x="737.1999999999999" y="343.0686948799279" width="2" height="48.931305120072125" fill="#ff7688"/><rect x="733.1999999999999" y="344.420847101091" width="10" height="44.52863629403623" fill="#ff7688"/><rect x="753.5999999999999" y="372.71078597982284" width="2" height="17.67229187274461" fill="#55dfb4"/><rect x="749.5999999999999" y="377.9582772360829" width="10" height="10.991206159044339" fill="#55dfb4"/><rect x="769.9999999999999" y="353.390466792735" width="2" height="24.830969237832562" fill="#55dfb4"/><rect x="765.9999999999999" y="355.437599593433" width="10" height="22.5206776426499" fill="#55dfb4"/><rect x="786.4" y="345.59516921420044" width="2" height="12.30457513940729" fill="#55dfb4"/><rect x="782.4" y="348.26626490436064" width="10" height="7.171334689072353" fill="#55dfb4"/><rect x="802.8" y="345.02011809170045" width="2" height="44.619495324788545" fill="#ff7688"/><rect x="798.8" y="348.26626490436064" width="10" height="38.36023202203012" fill="#ff7688"/><rect x="819.1999999999999" y="343.27288127567107" width="2" height="48.1284594126592" fill="#55dfb4"/><rect x="815.1999999999999" y="348.24445872582714" width="10" height="38.38203820056361" fill="#55dfb4"/><rect x="835.5999999999999" y="319.90944651605764" width="2" height="32.11315210902359" fill="#55dfb4"/><rect x="831.5999999999999" y="325.324271863632" width="10" height="22.920186862195123" fill="#55dfb4"/><rect x="851.9999999999999" y="321.481113154164" width="2" height="10.284821519062405" fill="#ff7688"/><rect x="847.9999999999999" y="325.324271863632" width="10" height="2.64211414153732" fill="#ff7688"/><rect x="868.4" y="322.7510623199886" width="2" height="24.077598035829624" fill="#ff7688"/><rect x="864.4" y="327.96638600516934" width="10" height="14.264806975419162" fill="#ff7688"/><rect x="884.8" y="337.3708062675049" width="2" height="17.350233609883503" fill="#ff7688"/><rect x="880.8" y="342.2311929805885" width="10" height="6.153985291216145" fill="#ff7688"/><rect x="901.1999999999999" y="330.07636757979094" width="2" height="23.199801447947664" fill="#55dfb4"/><rect x="897.1999999999999" y="332.59677776422916" width="10" height="15.788400507575489" fill="#55dfb4"/><rect x="917.5999999999999" y="308.87422961599464" width="2" height="26.619762507161056" fill="#55dfb4"/><rect x="913.5999999999999" y="310.163364440139" width="10" height="22.433413324090168" fill="#55dfb4"/><rect x="933.9999999999999" y="309.1663515193006" width="2" height="20.08710716072835" fill="#ff7688"/><rect x="929.9999999999999" y="310.163364440139" width="10" height="17.41234807262356" fill="#ff7688"/><rect x="950.3999999999999" y="324.5529590641782" width="2" height="26.91233798043237" fill="#ff7688"/><rect x="946.3999999999999" y="327.57571251276255" width="10" height="22.182615364416108" fill="#ff7688"/><rect x="966.8" y="347.11641645805315" width="2" height="4.858986807930535" fill="#ff7688"/><rect x="962.8" y="349.75832787717866" width="10" height="2" fill="#ff7688"/><rect x="983.1999999999999" y="343.15826396687646" width="2" height="6.886947139795552" fill="#55dfb4"/><rect x="979.1999999999999" y="346.14688492709575" width="10" height="3.883888436744712" fill="#55dfb4"/><rect x="999.5999999999999" y="345.8924910307054" width="2" height="18.395267191979144" fill="#ff7688"/><rect x="995.5999999999999" y="346.14688492709575" width="10" height="14.770839814143812" fill="#ff7688"/><rect x="1015.9999999999999" y="342.29501657898703" width="2" height="18.894957922926892" fill="#55dfb4"/><rect x="1011.9999999999999" y="342.3437345129515" width="10" height="18.57399022828804" fill="#55dfb4"/><rect x="1032.3999999999999" y="340.4072482930685" width="2" height="9.226345182044724" fill="#ff7688"/><rect x="1028.3999999999999" y="342.3437345129515" width="10" height="2.6174092855084155" fill="#ff7688"/><text x="28" y="458" font-size="22" font-family="sans-serif" fill="#b4c4d9">Закрыто свечей 110    /    2026-02-01 01:50 UTC</text><text x="920" y="458" font-size="22" font-family="sans-serif" fill="#b4c4d9">W 0     L 0     = 0</text></svg></section><div class="grid"><article><h2>Проверка своей истории</h2><p>Загрузите выгрузку PocketLab с закрытыми свечами. В списке появятся инструменты с непрерывной серией от 90 минут и запасом на выход.</p><input id="file" type="file" accept=".json"><p id="msg" role="status"></p><small>Порог истории 70%. Для сопоставимости задана условная выплата 92%. OTC — 3 мин, обычный рынок — 5 мин. Вход и выход по открытию следующей свечи. Сигнал WAIT пропускается.</small></article>
+<article><h2>Как влияет задержка входа</h2><p>52 случая из 16 часов PocketLab DEMO. Одни и те же решения EMA 5/13 при разных задержках.</p>
+<table><tr><th>Вход</th><th>Победы</th><th>Потери</th><th>Ничьи</th></tr>
+<tr><td>Сразу</td><td>25</td><td>25</td><td>2</td></tr><tr><td>+5 с</td><td>25</td><td>26</td><td>1</td></tr><tr><td>+10 с</td><td>28</td><td>24</td><td>0</td></tr><tr><td>+20 с</td><td>24</td><td>27</td><td>1</td></tr><tr><td>+30 с</td><td>27</td><td>25</td><td>0</td></tr></table>
+<p>Разница в несколько исходов. Данных для выбора постоянной задержки мало.</p><details><summary>Как считали</summary><p>OTC 3 минуты, остальные 5. При задержке сдвигались вход и выход. Использована записанная цена входа при нулевой задержке, далее первый тик по времени приёма за 1,5 с. Включены только случаи с ценами для всех пяти вариантов и без исходного флага пересечения. Выплаты не фильтровались. Это отдельный расчёт по EMA.</p></details></article></div>
+<p>Локальная модель PocketSignal 2.17. История используется для отбора и не даёт вероятности будущего выигрыша. Эта страница не получает живые котировки и не открывает сделки.</p>
+<script>
+/* PocketSignal AI — локальный walk-forward движок.
+ *
+ * ВАЖНО: функция получает только закрытые свечи, доступные на момент решения.
+ * Для каждой исторической проверки обучающие примеры заканчиваются не позднее m-k,
+ * поэтому исход проверяемой точки и будущие свечи в признаки не попадают.
+ *
+ * Отличия от старого kNN:
+ *  - признаки OHLC: импульс, EMA/MACD, RSI, Bollinger, stochastic, ATR-режим,
+ *    эффективность движения, тело и отклонение фитилей;
+ *  - дистанционно взвешенные похожие ситуации вместо равноголосых соседей;
+ *  - backtest записывает сделку только при ТОМ ЖЕ пороге согласия, что и live;
+ *  - горизонт k проверяется с шагом k+1: исходы не пересекаются, nEff = число тестов;
+ *  - последний блок out-of-sample проверяется отдельно (затухание закономерности);
+ *  - выплата учитывается через безубыточность, а не через обещание win rate.
+ *
+ * Прошлая точность не является вероятностью следующей сделки или гарантией прибыли.
+ */
+
+const PSAI_LOG_FACT = (() => {
+  const t = [0];
+  for (let i = 1; i <= 3000; i++) t[i] = t[i - 1] + Math.log(i);
+  return t;
+})();
+
+/* P(X >= h) для X ~ Binomial(n, p0). */
+function psaiBinomTail(h, n, p0) {
+  n = Math.min(3000, Math.max(0, Math.round(n)));
+  h = Math.round(h);
+  if (n <= 0 || h <= 0) return 1;
+  if (h > n) return 0;
+  if (!Number.isFinite(p0)) return 1;
+  if (p0 <= 0) return 0; // h>0 после раннего return: положительный успех невозможен
+  if (p0 >= 1) return 1; // X=n, поэтому X>=h для любого h<=n
+  const lp = Math.log(p0), lq = Math.log1p(-p0), F = PSAI_LOG_FACT;
+  // Начинаем с наиболее вероятного хвостового члена около h; суммирование в log-space
+  // не даёт переполнения даже на длинных рядах.
+  let s = 0;
+  for (let i = h; i <= n; i++) {
+    s += Math.exp(F[n] - F[i] - F[n - i] + i * lp + (n - i) * lq);
+  }
+  return Math.min(1, Math.max(0, s));
+}
+
+/* Односторонняя 95% нижняя граница Уилсона. */
+function psaiWilsonLower(h, n, z = 1.645) {
+  if (!(n > 0)) return 0;
+  const p = h / n, z2 = z * z;
+  return Math.max(0, (p + z2 / (2 * n) - z *
+    Math.sqrt(Math.max(0, p * (1 - p) / n + z2 / (4 * n * n)))) / (1 + z2 / n));
+}
+
+function psaiCleanBars(input) {
+  const byTime = new Map();
+  for (const c of (Array.isArray(input) ? input : [])) {
+    if (!c || !Number.isFinite(c.t) || !Number.isFinite(c.c) || !(c.c > 0)) continue;
+    const o = Number.isFinite(c.o) && c.o > 0 ? c.o : c.c;
+    const h = Number.isFinite(c.h) ? Math.max(c.h, o, c.c) : Math.max(o, c.c);
+    const l = Number.isFinite(c.l) ? Math.min(c.l, o, c.c) : Math.min(o, c.c);
+    if (!(h >= l && l > 0)) continue;
+    byTime.set(c.t, { t: c.t, o, h, l, c: c.c, openKnown: c.openKnown !== false && Number(c.o) > 0 });
+  }
+  return [...byTime.values()].sort((a, b) => a.t - b.t);
+}
+
+/* После разрыва СЕССИИ (выходные, закрытие рынка) старый режим не смешиваем с новым: возвращаем
+ * только хвост после последнего такого разрыва. Порог должен ловить настоящее закрытие рынка, а не
+ * рядовой пропуск одной-двух свечей у живого фида реального рынка (тихая минута без сделок, потеря
+ * тика) — иначе один случайный пропуск выбрасывает всю историю и строгий тест остаётся без данных.
+ * Вызывающий код передаёт порог; если нет — берём заведомо безопасный разумный минимум. */
+function psaiContiguousTail(bars, maxGapMs = 20 * 60000) {
+  let from = 0;
+  for (let i = bars.length - 1; i > 0; i--) {
+    if (Number.isFinite(bars[i]?.t) && Number.isFinite(bars[i - 1]?.t) &&
+        bars[i].t - bars[i - 1].t > maxGapMs) { from = i; break; }
+  }
+  return from ? bars.slice(from) : bars;
+}
+
+const PSAI_FEATURE_WEIGHTS = [0.75, 0.65, 0.55, 0.55, 1.15, 0.85, 0.75,
+  0.40, 0.35, 0.35, 0.80, 0.55, 0.45, 0.35];
+const PSAI_FEATURE_NAMES = ['r1', 'r2', 'r4', 'r8', 'ema9_21', 'ema21_55',
+  'macd', 'rsi', 'bb', 'stoch', 'efficiency', 'body', 'wick', 'volatility'];
+const clamp = (x, a = -3, b = 3) => Math.max(a, Math.min(b, Number.isFinite(x) ? x : 0));
+
+/* Все значения на индексе i вычисляются только из bars[0..i]. */
+function psaiFeatureSeries(bars) {
+  const n = bars.length, closes = bars.map(x => x.c);
+  const rets = new Float64Array(n);
+  for (let i = 1; i < n; i++) rets[i] = Math.log(closes[i] / closes[i - 1]);
+  const out = new Array(n);
+  let e9 = closes[0], e21 = closes[0], e55 = closes[0];
+  let e12 = closes[0], e26 = closes[0], macdSignal = 0;
+  let atr = Math.max(1e-12, bars[0].h - bars[0].l);
+  let avgGain = 0, avgLoss = 0, absPath = 0;
+  let retSum = 0, retSq = 0;
+  const k9 = 2 / 10, k21 = 2 / 22, k55 = 2 / 56;
+  const k12 = 2 / 13, k26 = 2 / 27, kSig = 2 / 10;
+
+  for (let i = 0; i < n; i++) {
+    const c = bars[i], p = bars[Math.max(0, i - 1)];
+    e9 += (c.c - e9) * k9; e21 += (c.c - e21) * k21; e55 += (c.c - e55) * k55;
+    e12 += (c.c - e12) * k12; e26 += (c.c - e26) * k26;
+    const macd = e12 - e26;
+    macdSignal += (macd - macdSignal) * kSig;
+    const tr = i ? Math.max(c.h - c.l, Math.abs(c.h - p.c), Math.abs(c.l - p.c)) : c.h - c.l;
+    atr = i ? (atr * 13 + tr) / 14 : Math.max(atr, 1e-12);
+
+    const d = i ? c.c - p.c : 0;
+    if (i && i <= 14) { avgGain += Math.max(0, d) / 14; avgLoss += Math.max(0, -d) / 14; }
+    else if (i > 14) {
+      avgGain = (avgGain * 13 + Math.max(0, d)) / 14;
+      avgLoss = (avgLoss * 13 + Math.max(0, -d)) / 14;
+    }
+    if (i) {
+      absPath += Math.abs(d);
+      retSum += rets[i]; retSq += rets[i] * rets[i];
+      if (i > 20) { retSum -= rets[i - 20]; retSq -= rets[i - 20] * rets[i - 20]; }
+    }
+    if (i > 10) absPath -= Math.abs(closes[i - 10] - closes[i - 11]);
+    if (i < 60) continue;
+
+    const count = Math.min(20, i);
+    const mean = count ? retSum / count : 0;
+    const variance = count > 1 ? Math.max(0, (retSq - retSum * retSum / count) / (count - 1)) : 0;
+    const vol = Math.max(Math.sqrt(variance), Math.abs(atr / c.c) * 0.15, 1e-9);
+    const priceAtr = Math.max(atr, c.c * 1e-8);
+    const retAt = lag => i > lag ? Math.log(c.c / closes[i - lag]) : 0;
+    const start20 = Math.max(0, i - 19);
+    let mid = 0;
+    for (let j = start20; j <= i; j++) mid += closes[j];
+    mid /= i - start20 + 1;
+    let dev = 0, hi20 = -Infinity, lo20 = Infinity, hi14 = -Infinity, lo14 = Infinity;
+    for (let j = start20; j <= i; j++) {
+      dev += (closes[j] - mid) ** 2;
+      hi20 = Math.max(hi20, bars[j].h); lo20 = Math.min(lo20, bars[j].l);
+      if (j >= i - 13) { hi14 = Math.max(hi14, bars[j].h); lo14 = Math.min(lo14, bars[j].l); }
+    }
+    dev = Math.sqrt(dev / (i - start20 + 1));
+    const bbPos = dev > 0 ? (c.c - mid) / (2 * dev) : 0;
+    const stoch = hi14 > lo14 ? 2 * (c.c - lo14) / (hi14 - lo14) - 1 : 0;
+    const rs = avgLoss > 0 ? avgGain / avgLoss : avgGain > 0 ? 100 : 1;
+    const rsi = 100 - 100 / (1 + rs);
+    const efficiency = absPath > 0 ? (c.c - closes[i - 10]) / absPath : 0;
+    const range = Math.max(c.h - c.l, 1e-12);
+    const body = (c.c - c.o) / priceAtr;
+    const lowerWick = Math.min(c.o, c.c) - c.l;
+    const upperWick = c.h - Math.max(c.o, c.c);
+    const wick = (lowerWick - upperWick) / priceAtr;
+    // ATR к среднему абсолютному диапазону 60 баров: режим волатильности без будущего.
+    let oldRange = 0, oldN = 0;
+    for (let j = Math.max(1, i - 59); j <= i; j++) { oldRange += bars[j].h - bars[j].l; oldN++; }
+    const volRatio = oldN && oldRange > 0 ? (c.h - c.l) / (oldRange / oldN) - 1 : 0;
+    // Признак диапазона используется, чтобы не остался неиспользуемый OHLC-шум.
+    const rangePosition = range > 0 ? (2 * (c.c - c.l) / range - 1) : 0;
+
+    out[i] = Float64Array.from([
+      clamp(retAt(1) / vol), clamp(retAt(2) / (vol * Math.sqrt(2))),
+      clamp(retAt(4) / (vol * 2)), clamp(retAt(8) / (vol * Math.sqrt(8))),
+      clamp((e9 - e21) / priceAtr), clamp((e21 - e55) / priceAtr),
+      clamp((macd - macdSignal) / priceAtr), clamp((rsi - 50) / 20),
+      clamp(bbPos * 0.75 + rangePosition * 0.25), clamp(stoch),
+      clamp(efficiency * 2), clamp(body), clamp(wick), clamp(volRatio)
+    ]);
+  }
+  return out;
+}
+
+function psaiRidgePrefix(features, labels, first) {
+  const d = features.find(Boolean)?.length || 0, size = d + 1;
+  if (!d) return [];
+  const gram = new Float64Array(size * size), xy = new Float64Array(size), out = [];
+  let count = 0;
+  for (let j = 0; j < features.length; j++) {
+    const f = features[j], y = labels[j];
+    if (j >= first && f && y) {
+      const x = new Float64Array(size); x[0] = 1;
+      for (let i = 0; i < d; i++) x[i + 1] = f[i];
+      for (let a = 0; a < size; a++) {
+        xy[a] += x[a] * y;
+        for (let b = 0; b < size; b++) gram[a * size + b] += x[a] * x[b];
+      }
+      count++;
+    }
+    // Снимок j используется только при j=m-k; более поздние исходы в него не попадают.
+    out[j] = { gram: gram.slice(), xy: xy.slice(), count, size };
+  }
+  return out;
+}
+
+function psaiRidgePredict(snapshot, f, lambda = 16) {
+  if (!snapshot || snapshot.count < 30) return null;
+  const n = snapshot.size, A = new Float64Array(n * n), b = snapshot.xy.slice();
+  A.set(snapshot.gram);
+  for (let i = 0; i < n; i++) A[i * n + i] += i ? lambda : 0.01;
+  // Гаусс с частичным выбором опорного элемента; параметры не подгоняются под исход.
+  for (let col = 0; col < n; col++) {
+    let pivot = col;
+    for (let r = col + 1; r < n; r++)
+      if (Math.abs(A[r * n + col]) > Math.abs(A[pivot * n + col])) pivot = r;
+    if (Math.abs(A[pivot * n + col]) < 1e-10) return null;
+    if (pivot !== col) {
+      for (let j = col; j < n; j++) {
+        const t = A[col * n + j]; A[col * n + j] = A[pivot * n + j]; A[pivot * n + j] = t;
+      }
+      const t = b[col]; b[col] = b[pivot]; b[pivot] = t;
+    }
+    for (let r = col + 1; r < n; r++) {
+      const q = A[r * n + col] / A[col * n + col];
+      if (!q) continue;
+      for (let j = col; j < n; j++) A[r * n + j] -= q * A[col * n + j];
+      b[r] -= q * b[col];
+    }
+  }
+  const w = new Float64Array(n);
+  for (let i = n - 1; i >= 0; i--) {
+    let v = b[i];
+    for (let j = i + 1; j < n; j++) v -= A[i * n + j] * w[j];
+    w[i] = v / A[i * n + i];
+  }
+  let score = w[0];
+  for (let i = 0; i < f.length; i++) score += w[i + 1] * f[i];
+  return clamp(score, -1, 1);
+}
+
+function psaiWeightedPrediction(features, labels, m, k, first, neighbors, ridgeSnapshot = null, trainCap = Infinity) {
+  const f = features[m];
+  if (!f) return null;
+  const cand = [];
+  // j+k <= m: результат обучающего примера уже известен на момент прогноза.
+  for (let j = first; j <= Math.min(m - k, trainCap); j++) {
+    if (!features[j] || !labels[j]) continue;
+    const g = features[j];
+    let d = 0;
+    for (let i = 0; i < f.length; i++) {
+      const x = f[i] - g[i]; d += PSAI_FEATURE_WEIGHTS[i] * x * x;
+    }
+    cand.push([d, labels[j] > 0 ? 1 : 0]);
+  }
+  const take = Math.min(neighbors, cand.length);
+  if (take < Math.min(11, neighbors)) return null;
+  // Частичная сортировка не нужна: ряды до ~720 баров, сортировка предсказуема и быстра.
+  cand.sort((a, b) => a[0] - b[0]);
+  const selected = cand.slice(0, take);
+  const raw = selected.map(x => 1 / (0.25 + Math.sqrt(Math.max(0, x[0]))));
+  const sortedW = raw.slice().sort((a, b) => a - b);
+  const cap = Math.max(1e-9, sortedW[Math.floor(sortedW.length / 2)] * 4);
+  let up = 0, sum = 0, sum2 = 0, distance = 0;
+  for (let i = 0; i < selected.length; i++) {
+    const w = Math.min(raw[i], cap);
+    up += w * selected[i][1]; sum += w; sum2 += w * w;
+    distance += w * selected[i][0];
+  }
+  if (!(sum > 0)) return null;
+  const knnUp = up / sum;
+  const ridgeScore = psaiRidgePredict(ridgeSnapshot, f);
+  const ridgeUp = ridgeScore == null ? null : 0.5 + ridgeScore * 0.5;
+  // Два разных метода должны согласовать направление; разногласие сжимает вес к 50%.
+  let upPct = ridgeUp == null ? knnUp : knnUp * 0.60 + ridgeUp * 0.40;
+  if (ridgeUp != null) {
+    const disagreement = Math.min(1, Math.abs(knnUp - ridgeUp) * 2);
+    upPct = 0.5 + (upPct - 0.5) * (1 - 0.35 * disagreement);
+  }
+  return { upPct, knnUp, ridgeUp, neighbors: take, agree: Math.max(upPct, 1 - upPct),
+    ess: sum * sum / Math.max(1e-12, sum2), meanDistance: distance / sum };
+}
+
+function psaiSetupCadence(trades, bars, stepSec) {
+  const points = (trades || []).map(x => bars[x.m]?.t).filter(Number.isFinite).sort((a, b) => a - b);
+  const gaps = [];
+  for (let i = 1; i < points.length; i++) gaps.push((points[i] - points[i - 1]) / 60000);
+  gaps.sort((a, b) => a - b);
+  const q = p => {
+    if (!gaps.length) return null;
+    const x = (gaps.length - 1) * p, lo = Math.floor(x), hi = Math.ceil(x);
+    return gaps[lo] + (gaps[hi] - gaps[lo]) * (x - lo);
+  };
+  const last = points.at(-1), current = bars.at(-1)?.t;
+  return { events: points.length, p25Min: q(0.25), medianMin: q(0.5), p75Min: q(0.75),
+    sinceLastMin: Number.isFinite(last) && Number.isFinite(current) ? Math.max(0, (current - last) / 60000) : null,
+    stepSec };
+}
+
+function psaiEvalHorizon(bars, features, k, o, stepSec = 60) {
+  const n = bars.length, first = 60;
+  const startM = first + o.minTrain;
+  const lastM = n - 2 - k;
+  if (lastM < startM) return { ok: false, k };
+  const step = stepSec * 1000;
+  const split = Math.floor(n * 0.65);
+  const windows = PSAI_QUALITY.windows(bars, k, step);
+  const labels = Int8Array.from(windows, x => x === 2 ? 0 : x);
+  const trainingEnd = split - k - 2;
+  const trainingLabels = labels.slice(0, trainingEnd + 1);
+  const ridgePrefix = psaiRidgePrefix(features.slice(0, trainingEnd + 1), trainingLabels, first);
+  let hits = 0, tests = 0, scheduleUps = 0, scheduleTests = 0;
+  const trades = [], held = { CALL: { win: 0, n: 0 }, PUT: { win: 0, n: 0 } };
+  for (let m = startM; m <= lastM; m += k + 1) {
+    if (m < split && m + k + 1 >= split) continue; // purge split boundary
+    if (!labels[m]) continue;
+    if (m < split) { scheduleTests++; if (labels[m] > 0) scheduleUps++; }
+    const p = psaiWeightedPrediction(features, labels, m, k + 1, first, o.neighbors, ridgePrefix[Math.min(m - k - 1, trainingEnd)], trainingEnd);
+    if (!p || p.agree < o.minAgree || p.ess < o.minEss) continue;
+    const dir = p.upPct >= 0.5 ? 'CALL' : 'PUT';
+    const win = (dir === 'CALL') === (labels[m] > 0);
+    if (m >= split) { held[dir].n++; held[dir].win += Number(win); continue; }
+    tests++; hits += Number(win);
+    trades.push({ m, dir, win });
+  }
+  const last = psaiWeightedPrediction(features, labels, n - 1, k + 1, first, o.neighbors, ridgePrefix[trainingEnd], trainingEnd);
+  if (!last) return { ok: false, k };
+  const dir = last.upPct >= 0.5 ? 'CALL' : 'PUT';
+  const hit = tests ? hits / tests : 0;
+  const recentCount = Math.min(tests, Math.max(6, Math.ceil(tests * 0.30)));
+  const recent = trades.slice(-recentCount);
+  const recentHits = recent.filter(x => x.win).length;
+  const recentHit = recent.length ? recentHits / recent.length : 0;
+  const directional = trades.filter(x => x.dir === dir);
+  const directionHit = directional.length ? directional.filter(x => x.win).length / directional.length : null;
+  const cadence = psaiSetupCadence(trades, bars, stepSec);
+  const baseline = scheduleTests ? Math.max(scheduleUps, scheduleTests - scheduleUps) / scheduleTests : 0.5;
+  const p0 = Math.min(0.9, Math.max(0.5, baseline));
+  const pRaw = tests ? psaiBinomTail(hits, tests, p0) : 1;
+  const minEff = k >= 3 ? o.minEffLong : o.minEff;
+  const minRecent = Math.max(5, Math.min(10, Math.floor(minEff / 3)));
+  const recentOk = recent.length >= minRecent && recentHit >= Math.max(0.5, o.minHit - 0.12);
+  return { ok: true, k, dir, upPct: last.upPct, knnUp: last.knnUp, ridgeUp: last.ridgeUp,
+    neighbors: last.neighbors, agree: last.agree, ess: last.ess, meanDistance: last.meanDistance,
+    tests, hits, hit, nEff: tests, minEff, evaluated: scheduleTests,
+    baseline, pRaw, lower: psaiWilsonLower(hits, tests),
+    recentTests: recent.length, recentHit, recentOk, minRecent,
+    directionTests: directional.length, directionHit, cadence, held: held[dir] };
+}
+
+/**
+ * specs: [{ bars, stepSec, horizons }] — например M1/k=1..10 и M5/k=3,6.
+ * opts: minHit, family (число независимых сравнений), payout (%).
+ */
+function historyAnalyzeMulti(specs, opts) {
+  const o = Object.assign({ minTrain: 80, minBars: 149, neighbors: 21,
+    minHit: 0.70, minAgree: 0.70, minEss: 7, minEff: 40, minEffLong: 24,
+    minLower: 0.55, alpha: 0.05, family: 1, payout: null }, opts || {});
+  // Старые вызовы передавали lookback/k; размерность теперь фиксирована заранее,
+  // чтобы не подгонять десятки параметров под тест.
+  o.minTrain = Math.max(60, Math.round(o.minTrain));
+  o.neighbors = Math.max(11, Math.min(51, Math.round(o.neighbors)));
+  const family = Math.max(1, Math.round(o.family));
+  const breakeven = Number.isFinite(o.payout) && o.payout > 0 ? 1 / (1 + o.payout / 100) : null;
+  const minLower = Math.max(o.minLower, breakeven != null ? breakeven + 0.02 : 0);
+  const fmtMin = sec => sec >= 3600 ? `${Math.round(sec / 3600)} ч` : sec >= 60 ? `${Math.round(sec / 60)} мин` : `${Math.round(sec)} сек`;
+  const rows = [];
+  let usable = 0, maxBars = 0;
+
+  for (const spec of (Array.isArray(specs) ? specs : [])) {
+    const stepSec = Number(spec.stepSec) || 60;
+    const step = stepSec * 1000, now = o.now ?? Date.now();
+     let bars = psaiCleanBars(spec.bars).filter(x => x.t <= PSAI_QUALITY.latestClosed(now, step) && x.t % step === 0);
+    // Порог разрыва сессии: достаточно большой, чтобы не резать рядовые редкие пропуски свечей
+    // у живого фида (до ~20 М1-баров подряд или 30 минут), но всё ещё меньше настоящего закрытия
+    // рынка на выходные (обычно 40+ часов) или дневного технического перерыва брокера.
+    bars = psaiContiguousTail(bars, Math.max(20 * stepSec * 1000, 30 * 60000));
+    maxBars = Math.max(maxBars, bars.length);
+    if (bars.length < o.minBars) continue;
+    usable++;
+    const features = psaiFeatureSeries(bars);
+    for (const kRaw of (spec.horizons || [])) {
+      const k = Math.round(Number(kRaw));
+      if (!(k >= 1)) continue;
+      const r = psaiEvalHorizon(bars, features, k, o, stepSec);
+      if (!r.ok) continue;
+      r.stepSec = stepSec; r.expirySec = k * stepSec; r.bars = bars.length;
+      r.pAdj = Math.min(1, r.pRaw * family);
+      r.fails = [];
+      if (r.nEff < r.minEff) r.fails.push(`мало непересекающихся проверок: ${r.nEff} из ${r.minEff}`);
+      if (r.hit < o.minHit) r.fails.push(`точность отобранных setups ${Math.round(r.hit * 100)}% ниже ${Math.round(o.minHit * 100)}%`);
+      if (r.lower < minLower) r.fails.push(`нижняя граница ${Math.round(r.lower * 100)}% ниже ${Math.round(minLower * 100)}%` +
+        (breakeven != null && minLower > o.minLower ? ` (безубыточность ${Math.round(breakeven * 100)}% при выплате ${o.payout}%)` : ''));
+      if (!r.recentOk) r.fails.push(`недавняя часть раннего блока: ${r.recentTests} setups, ${Math.round(r.recentHit * 100)}% — закономерность нестабильна`);
+      if (r.pAdj > o.alpha) r.fails.push(`случайность не исключена (p=${r.pAdj < 0.01 ? '<0.01' : r.pAdj.toFixed(2)} с поправкой на ${family})`);
+      r.pass = r.fails.length === 0;
+       r.lastBarT = bars.at(-1).t;
+      rows.push(r);
+    }
+  }
+  if (!usable) return { ok: false, reason: `мало истории в непрерывном хвосте: максимум ${maxBars} свечей, нужно ${o.minBars}` };
+  if (!rows.length) return { ok: false, reason: 'мало данных для проверки выбранных сроков' };
+
+  const byQuality = (a, b) => b.lower - a.lower || a.pAdj - b.pAdj ||
+    b.recentHit - a.recentHit || b.expirySec - a.expirySec;
+  const passing = rows.filter(r => r.pass).sort(byQuality);
+  // Среди независимо прошедших фильтров предпочитаем более длинный срок,
+  // но не жертвуем ради него заметной долей OOS-качества.
+  let best = rows.slice().sort(byQuality)[0];
+  if (passing.length) {
+    const strongest = passing[0];
+    const comparable = passing.filter(r => r.lower >= strongest.lower - 0.03 && r.hit >= strongest.hit - 0.05);
+    best = comparable.sort((a, b) => b.expirySec - a.expirySec || byQuality(a, b))[0] || strongest;
+  }
+  const held = best.held;
+  const heldLower = PSAI_QUALITY.lower(held.win, held.n);
+  const heldHit = held.n ? held.win / held.n : 0;
+  const check = PSAI_QUALITY.verified(held, o.payout, family * 2, best.minEff);
+  const fresh = best.lastBarT === PSAI_QUALITY.latestClosed(o.now ?? Date.now(), best.stepSec * 1000);
+  const holdoutPass = check.ok && heldHit >= o.minHit && best.agree >= o.minAgree && !lastEssBad(best, o);
+  const earlyPass = best.pass;
+  for (const r of rows) r.pass = r === best && earlyPass && holdoutPass && fresh;
+  const promising = rows.some(r => r.evaluated >= 10 && r.hit >= o.minHit - 0.15 &&
+    (r.agree >= Math.max(0.60, o.minAgree - 0.05) || r.tests >= 8));
+  const dirWord = best.dir === 'CALL' ? 'вверх' : 'вниз';
+  const base = `срок ${fmtMin(best.expirySec)}: взвешенное согласие ${best.neighbors} похожих ситуаций ${Math.round(best.agree * 100)}% ${dirWord}; ` +
+    `ранних непересекающихся walk-forward setups ${best.tests}, точность ${Math.round(best.hit * 100)}%, нижняя граница ${Math.round(best.lower * 100)}%; ` +
+    `недавняя часть раннего блока ${best.recentTests}/${Math.round(best.recentHit * 100)}%`;
+  const preliminaryReason = earlyPass
+    ? `${base}; p=${best.pAdj < 0.01 ? '<0.01' : best.pAdj.toFixed(2)} с поправкой на ${family}. Прошлый результат не гарантирует будущий.`
+    : `${base} — не пройдено: ${best.fails.join('; ')}.`;
+  const reason = `${preliminaryReason} Отложенный блок выбранного срока и направления: ${held.win}/${held.n}, нижняя граница ${Math.round(heldLower * 100)}%; ${best.pass ? 'пройден' : 'не пройден'}.`;
+   return { ok: true, holdoutPass: best.pass, holdoutReason: !fresh ? 'stale' : !check.ok ? check.reason : heldHit < o.minHit || !earlyPass ? 'oosScreen' : '', barT: best.lastBarT, heldWin: held.win,
+     dir: best.dir, upPct: best.upPct, neighbors: best.neighbors,
+    tests: best.pass ? held.n : best.tests, nEff: best.pass ? held.n : best.nEff, minEff: best.minEff, hit: best.pass ? heldHit : best.hit,
+    lower: best.pass ? heldLower : best.lower, pRaw: best.pRaw, pAdj: best.pAdj, agree: best.agree,
+    recentTests: best.recentTests, recentHit: best.recentHit,
+    k: best.k, stepSec: best.stepSec, expirySec: best.expirySec, cadence: best.cadence || null,
+    confidence: Math.round((best.pass ? heldHit : best.hit) * 100), signalOk: best.pass, promising,
+    bars: best.bars, family, breakeven, reason,
+    rows: rows.map(r => ({ expirySec: r.expirySec, dir: r.dir, hit: r.pass ? heldHit : r.hit,
+      tests: r.pass ? held.n : r.tests, nEff: r.pass ? held.n : r.nEff, minEff: r.minEff, ess: r.ess, lower: r.pass ? heldLower : r.lower, pAdj: r.pAdj,
+      recentTests: r.recentTests, recentHit: r.recentHit, agree: r.agree, pass: r.pass, cadence: r.cadence || null })) };
+}
+
+function lastEssBad(r, o) { return !Number.isFinite(r.ess) || r.ess < o.minEss; }
+
+/* Совместимая обёртка: один ряд M1 и сроки в минутах. */
+function historyAnalyze(candles, opts) {
+  const o = opts || {};
+  return historyAnalyzeMulti([{ bars: candles, stepSec: 60, horizons: o.horizons || [1] }], o);
+}
+
+function historyEligible(f, thresholdPct = 70) {
+  return !!f?.ok && f.signalOk === true && Number.isFinite(f.confidence) &&
+    f.confidence >= thresholdPct && f.agree >= 0.70 && f.nEff >= (f.minEff || 24) &&
+    f.recentTests >= 5;
+}
+
+function historyResult(f) {
+  return { ok: true, signal: f.signalOk ? f.dir : 'WAIT', expirySec: f.expirySec || 60,
+    confidence: f.confidence, reason: f.reason, model: 'история актива', ms: 0,
+    usedScreenshot: false };
+}
+
+/* ============ экспертные правила Price Action (конспект 6 видео) ============
+ * Advisory-слой знаний из публичных обучающих видео (см. knowledge/expert-rules.json):
+ * фрактальная структура тренда, снятие ликвидности у фрактала, закреп ТЕЛОМ свечи
+ * за уровнем (фитиль = манипуляция), пинбар/поглощение, зоны стохастика/CCI,
+ * флет-фильтр. Правила НЕ проверены forward-исходами: они дают только слабые
+ * подтверждения/предупреждения кандидату и контекст Dahl-второго мнения.
+ * Сигнал сами не создают, пороги истории/обучения НЕ смягчают и в ground truth
+ * не превращаются (см. learning.js: только settled SIGNAL-исходы учат порогам).
+ * Будущие свечи не используются: расчёт идёт строго по переданным закрытым барам. */
+
+function psaiFractalPoints(bars, span = 2) {
+  const highs = [], lows = [];
+  if (!Array.isArray(bars)) return { highs, lows };
+  for (let i = span; i + span < bars.length; i++) {
+    let isH = true, isL = true;
+    for (let j = i - span; j <= i + span; j++) {
+      if (j === i) continue;
+      if (bars[j].h >= bars[i].h) isH = false;
+      if (bars[j].l <= bars[i].l) isL = false;
+    }
+    if (isH) highs.push({ i, t: bars[i].t, price: bars[i].h });
+    if (isL) lows.push({ i, t: bars[i].t, price: bars[i].l });
+  }
+  return { highs, lows };
+}
+
+function psaiExpertRead(bars, dir, opts = {}) {
+  const span = Math.max(1, Math.round(Number(opts.span) || 2));
+  const out = { ok: false, dir: dir === 'PUT' ? 'PUT' : dir === 'CALL' ? 'CALL' : 'NONE',
+    structure: 'unknown', confirmations: [], hit: 0, of: 7, score: 0,
+    warnings: [], flat: false, efficiency: null };
+  if (out.dir === 'NONE' || !Array.isArray(bars) || bars.length < 40) return out;
+  const up = out.dir === 'CALL';
+  const { highs, lows } = psaiFractalPoints(bars, span);
+
+  /* структура по последним двум фрактальным парам (HH+HL=up, LH+LL=down, иначе range) */
+  let structure = 'unknown';
+  if (highs.length >= 2 && lows.length >= 2) {
+    const hh = highs.at(-1).price > highs.at(-2).price;
+    const hl = lows.at(-1).price > lows.at(-2).price;
+    const lh = highs.at(-1).price < highs.at(-2).price;
+    const ll = lows.at(-1).price < lows.at(-2).price;
+    structure = (hh && hl) ? 'up' : (lh && ll) ? 'down' : 'range';
+  }
+  out.structure = structure;
+
+  const last = bars.at(-1), prev = bars.at(-2) || last;
+  const range = Math.max(last.h - last.l, 1e-12);
+  const body = Math.abs(last.c - last.o);
+  const upperWick = last.h - Math.max(last.o, last.c);
+  const lowerWick = Math.min(last.o, last.c) - last.l;
+
+  /* ATR14 для контекста (не для сигнала) */
+  let atr = 0;
+  for (let i = Math.max(1, bars.length - 14); i < bars.length; i++)
+    atr += Math.max(bars[i].h - bars[i].l,
+      Math.abs(bars[i].h - bars[i - 1].c), Math.abs(bars[i].l - bars[i - 1].c));
+  atr = Math.max(atr / 14, 1e-12);
+
+  const ok = (id, yes, detail) => {
+    out.confirmations.push({ id, ok: !!yes, detail: String(detail || '') });
+    if (yes) out.hit++;
+  };
+
+  /* R1: структура тренда по фракталам согласована с направлением */
+  ok('trend', structure === (up ? 'up' : 'down'),
+    `структура ${structure}${structure === 'range' ? ' — вход против границы диапазона, не по тренду' : ''}`);
+
+  /* R2: снятие ликвидности у последнего фрактала с возвратом (sweep) */
+  let sweep = false, sweepDetail = 'снятия фрактала за последние бары не видно';
+  const back = bars.slice(-12);
+  if (up && lows.length) {
+    const ref = lows.at(-1);
+    const low = Math.min(...back.map(b => b.l));
+    sweep = low < ref.price && last.c > ref.price;
+    sweepDetail = sweep ? `низ ${ref.price.toFixed(5)} снят и отыгран вверх` : `низ ${ref.price.toFixed(5)} не снят/не отыгран`;
+  } else if (!up && highs.length) {
+    const ref = highs.at(-1);
+    const high = Math.max(...back.map(b => b.h));
+    sweep = high > ref.price && last.c < ref.price;
+    sweepDetail = sweep ? `верх ${ref.price.toFixed(5)} снят и отыгран вниз` : `верх ${ref.price.toFixed(5)} не снят/не отыгран`;
+  }
+  ok('sweep', sweep, sweepDetail);
+
+  /* R4: закреп ТЕЛОМ в направлении (не фитилём) */
+  ok('bodyClose', (up ? last.c > last.o : last.c < last.o) && body >= range * 0.4,
+    body >= range * 0.4 && (up ? last.c > last.o : last.c < last.o)
+      ? `тело ${(body / range * 100).toFixed(0)}% диапазона` : `тело всего ${(body / range * 100).toFixed(0)}% диапазона — фитиль, не закреп`);
+
+  /* R5: пинбар — тело в 2–3+ раза меньше фитиля против движения */
+  ok('pinbar', body <= range / 3 &&
+    (up ? (lowerWick >= body * 2 && lowerWick > upperWick * 1.5)
+        : (upperWick >= body * 2 && upperWick > lowerWick * 1.5)),
+    `фитили: верх ${upperWick.toFixed(5)} / низ ${lowerWick.toFixed(5)}, тело ${body.toFixed(5)}`);
+
+  /* R6: свеча поглощения (обязательно ЗАКРЫТАЯ) в направлении */
+  const engulfUp = last.c > last.o && prev.o > prev.c && last.c >= prev.o && last.o <= prev.c;
+  const engulfDn = last.c < last.o && prev.o < prev.c && last.c <= prev.o && last.o >= prev.c;
+  ok('engulfing', up ? engulfUp : engulfDn,
+    (engulfUp || engulfDn) ? 'закрытая свеча поглощает тело предыдущей' : 'поглощения нет (или свеча ещё не закрыта — не учитываем)');
+
+  /* R7: тело свечи закрылось ЗА последним фрактальным уровнем (S/R flip) */
+  let lvl = false, lvlDetail = 'уровень не пробит телом';
+  if (up && highs.length) {
+    lvl = last.c > highs.at(-1).price && last.c > last.o;
+    lvlDetail = lvl ? `тело выше фрактала ${highs.at(-1).price.toFixed(5)} — поддержка/сопротивление поменялись ролями`
+      : `фрактал ${highs.at(-1).price.toFixed(5)} не пробит телом`;
+  } else if (!up && lows.length) {
+    lvl = last.c < lows.at(-1).price && last.c < last.o;
+    lvlDetail = lvl ? `тело ниже фрактала ${lows.at(-1).price.toFixed(5)} — уровень поменялся ролями`
+      : `фрактал ${lows.at(-1).price.toFixed(5)} не пробит телом`;
+  }
+  ok('levelBreak', lvl, lvlDetail);
+
+  /* R8: зона стохастика/CCI как ДОПОЛНИТЕЛЬНОЕ подтверждение (не вход «от балды») */
+  const n = 14;
+  const win = bars.slice(-n);
+  const hi14 = Math.max(...win.map(b => b.h)), lo14 = Math.min(...win.map(b => b.l));
+  const stoch = hi14 > lo14 ? 100 * (last.c - lo14) / (hi14 - lo14) : 50;
+  const w20 = bars.slice(-20);
+  const tp = w20.map(b => (b.h + b.l + b.c) / 3);
+  const sma = tp.reduce((a, b) => a + b, 0) / tp.length;
+  const md = tp.reduce((a, b) => a + Math.abs(b - sma), 0) / tp.length;
+  const cci = md > 0 ? (tp.at(-1) - sma) / (0.015 * md) : 0;
+  ok('oscZone', up ? (stoch <= 25 || cci <= -100) : (stoch >= 75 || cci >= 100),
+    `stoch14 ${stoch.toFixed(0)}, CCI20 ${cci.toFixed(0)} (нужна зона перепроданности/перекупленности против тренда)`);
+
+  /* предупреждения: флет-структура, манипуляция фитилём, слабый набор подтверждений */
+  const head = bars.slice(-20), nEff = 19;
+  let eff = 0, move = 0;
+  if (bars.length >= 21) {
+    const net = Math.abs(head.at(-1).c - head[0].c);
+    for (let i = 1; i < head.length; i++) move += Math.abs(head[i].c - head[i - 1].c);
+    eff = move > 0 ? net / move : 0;
+  }
+  out.efficiency = Number.isFinite(eff) ? +eff.toFixed(3) : null;
+  out.flat = structure === 'range' && (eff || 0) < 0.25;
+  if (out.flat) out.warnings.push('flat');
+  const wickTrap = up ? (upperWick >= body * 2 && upperWick > lowerWick * 2 && last.c <= last.o)
+    : (lowerWick >= body * 2 && lowerWick > upperWick * 2 && last.c >= last.o);
+  if (wickTrap) out.warnings.push('wickTrap');
+  if (out.hit <= 1) out.warnings.push('noConfirm');
+
+  out.score = out.hit;
+  out.ok = true;
+  return out;
+}
+
+const PSAI_HISTORY = { historyAnalyze, historyAnalyzeMulti, historyEligible, historyResult,
+  psaiBinomTail, psaiWilsonLower, psaiContiguousTail, psaiCleanBars, psaiFeatureSeries, psaiSetupCadence, psaiFractalPoints, psaiExpertRead };
+if (typeof globalThis !== 'undefined') globalThis.PSAI_HISTORY = PSAI_HISTORY;
+if (typeof module !== 'undefined' && module.exports) module.exports = PSAI_HISTORY;
+
+/* PocketSignal 2.11: timing, payout, validation and forward-only signal accounting. */
+globalThis.PSAI_QUALITY = (() => {
+  const minPayout = v => v == null || v === '' || !Number.isFinite(Number(v))
+    ? 92 : Math.max(0, Math.min(100, Math.round(Number(v))));
+  const payout = v => Number(v) > 0 && Number(v) <= 100 ? Number(v) : null;
+  const breakeven = v => payout(v) == null ? null : 1 / (1 + Number(v) / 100);
+  const latestClosed = (now, stepMs) => Math.floor(now / stepMs) * stepMs - stepMs;
+  // At m the bar is closed. Entry is next bar's open; expiry is exactly k
+  // periods later, at the exit bar's open. A missing period invalidates this case.
+  function windows(bars, k, step) {
+    const gaps = new Int32Array(bars.length), labels = new Int8Array(bars.length);
+    for (let i = 1; i < bars.length; i++)
+      gaps[i] = gaps[i - 1] + (bars[i].t - bars[i - 1].t !== step ? 1 : 0);
+    for (let i = 0; i + k + 1 < bars.length; i++) {
+      if (gaps[i + k + 1] !== gaps[i] || bars[i + 1].openKnown === false || bars[i + k + 1].openKnown === false) continue;
+      const change = bars[i + k + 1].o - bars[i + 1].o;
+      if (Number.isFinite(change)) labels[i] = change > 0 ? 1 : change < 0 ? -1 : 2;
+    }
+    return labels;
+  }
+  const lower = (wins, n) => n > 0 ? (() => {
+    const p = wins / n, z = 1.645, zz = z * z;
+    return Math.max(0, (p + zz / (2 * n) - z * Math.sqrt(p * (1 - p) / n + zz / (4 * n * n))) / (1 + zz / n));
+  })() : 0;
+  function verified({ win, n }, pay, family = 1, minN = 24) {
+    const be = breakeven(pay);
+    if (!Number.isSafeInteger(n) || !Number.isSafeInteger(win) || win<0 || win>n ||
+        !Number.isSafeInteger(minN) || minN<1 || !Number.isFinite(family) || family<1 || n < minN) return { ok: false, reason: 'oosFew' };
+    if (be == null || lower(win, n) <= be) return { ok: false, reason: 'oosLower' };
+    const adjusted=PSAI_HISTORY.psaiBinomTail(win,n,be)*family;
+    if (!Number.isFinite(adjusted)||adjusted>0.05)
+      return { ok: false, reason: 'oosFamily' };
+    return { ok: true };
+  }
+  const keyFor = (rule, pair, expiry) => JSON.stringify([rule, pair, expiry]);
+  const isPaused = (q, key, now = Date.now()) => (q?.[key]?.until || 0) > now;
+  function record(q, sig, result, now = Date.now()) {
+    if (!['win','loss','draw','unknown'].includes(result)) return;
+    const key = keyFor(sig.rule, sig.asset, sig.expirySec);
+    const row = q[key] ||= {win:0, loss:0, draw:0, unknown:0, window:[], until:0};
+    row[result]++; row.at = now;
+    if (result === 'win' || result === 'loss') {
+      row.window.push({ w: result === 'win' ? 1 : 0, pay: payout(sig.payout) });
+      row.window = row.window.slice(-80);
+      const n = row.window.length, win = row.window.reduce((sum,x) => sum + x.w, 0);
+      const known = row.window.every(x => x.pay != null);
+      // Even the most favourable payout in the window cannot justify continuing.
+      const be = known ? breakeven(Math.max(...row.window.map(x => x.pay))) : null;
+      if (n >= 30 && be != null && 1 - lower(n - win, n) < be - 0.02) {
+        row.until = now + 60 * 60 * 1000;
+        row.window = []; // after cooldown require new evidence
+      }
+    }
+    const keys = Object.keys(q);
+    if (keys.length > 600) {
+      const oldest = keys.filter(k => !isPaused(q, k, now)).sort((a,b) => q[a].at - q[b].at)[0];
+      if (oldest) delete q[oldest];
+    }
+    return row;
+  }
+  return { minPayout, payout, breakeven, latestClosed, windows, lower, verified, keyFor, isPaused, record };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.PSAI_QUALITY;
+
+// Fixed 6-6-1 network, trained on the earlier part of each instrument's closed M1 history.
+globalThis.PS_NEURAL=(()=>{
+  function fit(bars,k,now){
+    const end=Math.floor(now/60000)*60000-60000;
+    let b=bars.filter(x=>x.t<=end).slice(-170);
+    if(![1,3,5].includes(k)||b.at(-1)?.t!==end)return null;
+    let j=b.length-1;
+    while(j>=0){
+      const x=b[j];
+      if(![x.o,x.h,x.l,x.c].every(v=>Number.isFinite(v)&&v>0)||x.openKnown===false||
+        x.h<Math.max(x.o,x.c)||x.l>Math.min(x.o,x.c)||x.t!==end-(b.length-1-j)*60000)break;
+      j--;
+    }
+    b=b.slice(j+1);
+    if(b.length<90)return null;
+    const compact=b.length<145;
+    const cut=compact?34:Math.floor(b.length*.44),rows=[];
+    let fast=b[0].c,slow=fast;
+    for(let i=0;i<b.length;i++){
+      const c=b[i].c;
+      fast+=(c-fast)*.2; slow+=(c-slow)/11;
+      if(i<21)continue;
+      let abs=0,net=0,avg=0,sq=0,range=0;
+      for(let m=i-19;m<=i;m++){
+        const d=b[m].c-b[m-1].c;
+        if(m>i-14){net+=d;abs+=Math.abs(d);}
+        const r=b[m].c-c;
+        avg+=r;sq+=r*r;range+=b[m].h-b[m].l;
+      }
+      const unit=range/20||c*1e-10;avg/=20;
+      const dev=Math.sqrt(Math.max(0,sq/20-avg*avg))||unit;
+      rows[i]=[Math.tanh((fast-slow)/unit),abs?net/abs:0,Math.tanh(-avg/dev),
+        Math.tanh((c-b[i].o)/unit),Math.tanh((c-b[i-3].c)/(2*unit)),
+        Math.tanh((b[i].h-b[i].l)/unit-1)];
+    }
+    const W=Array.from({length:6},(_,i)=>Array.from({length:6},(_,j)=>i===j?1:.13*Math.sin(7*i+j)));
+    const V=Array(6).fill(0);
+    function run(x,y){
+      const h=W.map(w=>Math.tanh(w.reduce((s,v,i)=>s+v*x[i],0)));
+      const a=Math.tanh(h.reduce((s,z,i)=>s+z*V[i],0));
+      if(y)for(let i=0;i<6;i++){
+        const g=.024*(y-a);
+        for(let l=0;l<6;l++)W[i][l]+=g*V[i]*(1-h[i]**2)*x[l];
+        V[i]+=g*h[i]-.0008*V[i];
+      }
+      return a;
+    }
+    const label=i=>Math.sign(b[i+1+k].o-b[i+1].o);
+    for(let epoch=0;epoch<5;epoch++)
+      for(let i=21;i+1+k<cut;i++)run(rows[i],label(i));
+    let win=0,n=0,up=0,upWin=0;
+    // Short samples: update only after the previous target open is observed.
+    // Score each prediction with weights frozen at that prediction's time.
+    let next=cut-1-k;
+    function learnThrough(i){
+      if(compact)while(next+1+k<=i){run(rows[next],label(next));next++;}
+    }
+    for(let i=cut;i+1+k<b.length;i+=k){
+      learnThrough(i);
+      const a=run(rows[i]),y=label(i);
+      if(!y||Math.abs(a)<.08)continue;
+      n++;win+=Number(Math.sign(a)===y);
+      if(a>0){up++;upWin+=Number(y>0);}
+    }
+    learnThrough(b.length-1);
+    const x=rows.at(-1),score=run(x);
+    const dir=score>0?'CALL':'PUT';
+    const sideN=score>0?up:n-up,sideWin=score>0?upWin:win-upWin;
+    const aligned=x.slice(0,5).filter(v=>v*score>0).length;
+    return {rule:'neural-m1',dir,expirySec:k*60,barT:end,step:60000,n,win,sideN,sideWin,
+      strength:Math.abs(score),aligned,range:b.slice(-20).reduce((s,c)=>s+c.h-c.l,0)/20,
+      last:b.at(-1).c,cut,compact, family:1,minN:k===1?24:compact?(k===3?15:10):k===3?20:15};
+  }
+  function assess(q,pay,threshold){
+    if(!q||!pay||q.strength<.18||q.aligned<2||q.range<=0||q.sideN<6||
+      q.sideWin/q.sideN<=PSAI_QUALITY.breakeven(pay)||q.win*100<threshold*q.n)return null;
+    const v=PSAI_QUALITY.verified(q,pay,1,q.minN);
+    if(!v.ok)return null;
+    const lower=PSAI_QUALITY.lower(q.win,q.n);
+    return {...q,lower,verified:true,rank:lower-PSAI_QUALITY.breakeven(pay)+.15*q.strength+.015*q.aligned};
+  }
+  return {fit,assess};
+})();
+
+const el=id=>document.getElementById(id),cv=el('chart'),ctx=cv.getContext('2d'),sel=el('scene');
+let bars,seed,price,dir,k,source,idx,pick,last,w,l,d,all=[];
+function rand(){return (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296}
+function advance(){
+ if(source){bars.push(source[bars.length]);return}
+ if(rand()<.055)dir*=-1;
+ const o=price;
+ for(let j=0;j<4;j++)price+=(rand()-.5)*.24+(idx===0?dir*.043:0);
+ bars.push({t:Date.UTC(2026,1,1)+bars.length*60000,o,c:price,l:Math.min(o,price)-.04*rand(),h:Math.max(o,price)+.04*rand()});
+}
+function draw(){
+ const t=bars.at(-1).t+60000,q=PS_NEURAL.fit(bars,k,t),enough=bars.length+k<(source?.length||650);
+ pick=enough?PS_NEURAL.assess(q,92,70):null;
+ const label=enough?(pick?pick.dir+' · '+k+' мин':'WAIT · пропуск'):'Конец серии';
+ const b=bars.slice(-62),hi=Math.max(...b.map(x=>x.h)),lo=Math.min(...b.map(x=>x.l)),y=v=>392-300*(v-lo)/(hi-lo||1);
+ ctx.fillStyle='#0a1323';ctx.fillRect(0,0,1200,494);
+ function txt(s,x,y,c='#b4c4d9'){ctx.fillStyle=c;ctx.font='22px sans-serif';ctx.fillText(s,x,y)}
+ txt('ChartMind   /   '+(source?'PocketLab':'Симулятор')+'   /   '+sel.selectedOptions[0].text.slice(0,32)+'   ·   M1',28,44);txt(label,920,44,'#61e5c1');
+ for(let i=0;i<5;i++){ctx.fillStyle='#21334b';ctx.fillRect(24,92+75*i,1020,1);txt((hi-(hi-lo)*i/4).toFixed(5),1052,99+i*75)}
+ b.forEach((v,i)=>{const x=32+i*16.4;ctx.fillStyle=v.c>=v.o?'#55dfb4':'#ff7688';ctx.fillRect(x,y(v.h),2,y(v.l)-y(v.h));ctx.fillRect(x-4,Math.min(y(v.o),y(v.c)),10,Math.max(2,Math.abs(y(v.o)-y(v.c))))});
+ txt('Закрыто свечей '+bars.length+'    /    '+new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC',28,458);txt('W '+w+'     L '+l+'     = '+d,920,458);
+ el('call').textContent=label;el('step').disabled=!enough;el('step').textContent=pick?'Проверить через '+k+' мин →':'Следующая минута →';
+ el('info').textContent=(q?'История модели '+q.win+' из '+q.n+' · совпало признаков '+q.aligned+' из 5. ':'Мало данных. ')+last;
+ el('score').textContent='Прогон с начала просмотра · побед '+w+' · поражений '+l+' · ничьих '+d+' · доля побед '+(w+l?(100*w/(w+l)).toFixed(1)+'%':'—');
+}
+function reset(){idx=sel.selectedIndex;source=all[idx-2]?.bars;k=source&&!all[idx-2].otc?5:3;seed=81254;price=100;dir=1;w=l=d=0;last='';bars=[];while(bars.length<90)advance();draw()}
+el('step').onclick=()=>{const n=bars.length;if(pick){const enter=source?source[n].o:price;for(let i=0;i<k;i++)advance();const out=source?source[n+k].o:price,delta=(out-enter)*(pick.dir==='CALL'?1:-1);if(delta>0)w++;else if(delta<0)l++;else d++;last=pick.dir+' '+enter.toFixed(5)+' → '+out.toFixed(5)+' · '+(delta>0?'победа':delta<0?'поражение':'ничья')}else advance();draw()};
+el('restart').onclick=sel.onchange=reset;el('save').onclick=()=>{const a=document.createElement('a');a.href=cv.toDataURL();a.download='ChartMind-M1-'+bars.length+'.png';a.click()};
+el('file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const data=JSON.parse(await f.text()),rows=[];
+for(const a of data.assets){let best=[],run=[];for(const [t,o,h,l,c] of a.bars){if(t!==run.at(-1)?.t+60000)run=[];if(!Number.isSafeInteger(t)||t%60000||![o,h,l,c].every(x=>Number.isFinite(x)&&x>0)||h<Math.max(o,c)||l>Math.min(o,c)){run=[];continue}run.push({t,o,h,l,c});if(run.length>best.length)best=run}
+const otc=/_otc$/i.test(a.s);if(best.length>90+(otc?3:5))rows.push({s:a.s,bars:best,otc})}
+if(!rows.length)throw Error();all=rows;sel.length=2;for(const a of rows)sel.add(new Option(a.s+' · '+a.bars.length+' M1'));sel.selectedIndex=2;reset();el('msg').textContent='Загружено инструментов '+rows.length+'. Для каждого взята самая длинная серия без пропусков.'}catch{el('msg').textContent='Нужен JSON PocketLab с непрерывной историей M1.'}};reset();
+</script></html>

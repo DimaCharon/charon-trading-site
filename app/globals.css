@@ -183,3 +183,14 @@ body {
     transparent 12px 24px
   );
 }
+
+.cm-hero{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:6%;padding:clamp(22px,4vw,56px);background:radial-gradient(ellipse at 92% 18%,#103a49,transparent 58%),linear-gradient(125deg,#131e42,#0b1429);border:1px solid #293d62;border-radius:28px}
+.cm-tag,.cm-plot span{font:600 11px monospace;letter-spacing:.11em;color:#74e9cf}
+.cm-hero h1{font-size:clamp(36px,5vw,71px);line-height:1.03;font-weight:800;letter-spacing:-.055em;margin:19px 0}
+.cm-hero em{font-style:normal;color:#74e9cf}
+.cm-hero p,.cm-plot small{color:#b4c6df;line-height:1.6}
+.cm-hero a{display:inline-block;margin-top:22px;background:#74e9cf;color:#082338;padding:12px 18px;font-size:14px;font-weight:700;border-radius:13px}
+.cm-hero a:hover{background:#acffe6}
+.cm-plot{background:#091529d9;border:1px solid #34516a;border-radius:20px;padding:20px;box-shadow:0 20px 46px #02091355}
+.cm-plot svg{width:100%;margin:16px 0}
+@media(max-width:760px){.cm-hero{display:block}.cm-plot{display:none}.cm-hero p{font-size:14px}}

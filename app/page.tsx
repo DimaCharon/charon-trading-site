@@ -122,19 +122,7 @@ export default function Page() {
       }
 
       if (!apiKey) {
-        setPhase({
-          kind: "done",
-          analysis: DEMO_ANALYSIS,
-          image: prepared.dataUrl,
-          elapsedMs: 0,
-          model: "demo",
-          demo: true,
-          historyId: null,
-          feedback: null,
-        });
-        setError(
-          "Ключ Mistral не задан — показал демо-разбор этого скрина. Вставь ключ в настройках, и ИИ разберёт твой график по-настоящему."
-        );
+        setError("Для разбора своего снимка добавьте ключ Mistral. В лаборатории можно работать без ключа.");
         setSettingsOpen(true);
         return;
       }
@@ -265,20 +253,24 @@ export default function Page() {
 
           {phase.kind === "idle" && (
             <div className="space-y-6">
-              <section className="animate-fade-up space-y-3 pt-2 text-center">
-                <span className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1 text-[11px] text-mist">
-                  <span className="size-1.5 animate-pulse rounded-full bg-long" />
-                  Mistral AI · анализ прямо в браузере
-                </span>
-                <h1 className="text-balance text-2xl leading-tight font-black tracking-tight text-snow sm:text-4xl">
-                  Кидай скрин графика — получи{" "}
-                  <span className="text-accent">прогноз и план сделки</span>
-                </h1>
-                <p className="mx-auto max-w-2xl text-pretty text-sm leading-relaxed text-mist sm:text-[15px]">
-                  ИИ читает свечи, паттерны, объёмы и уровни за секунды и отвечает по делу: куда
-                  пойдёт график с какой вероятностью, где вход, стоп, тейки и на сколько минут
-                  открыть сделку — под экспирации Pocket Option от 1 минуты до 1 часа.
-                </p>
+              <section className="cm-hero">
+                <div>
+                  <span className="cm-tag">CHARTMIND　/　АНАЛИЗ ГРАФИКА</span>
+                  <h1>От графика<br/>до <em>сценария</em></h1>
+                  <p>Загрузите снимок с названием пары, ценой и таймфреймом. Mistral разберёт закрытые свечи и покажет, при каком условии сценарий потеряет силу.</p>
+                  <a href={BASE_PATH + "/chartmind-lab.html"}>Открыть лабораторию M1　↗</a>
+                </div>
+                <div className="cm-plot">
+                  <div className="flex justify-between"><strong>Симулятор</strong><span>М1 · разворот</span></div>
+                  <svg viewBox="0 0 360 174" aria-label="Пример синтетических свечей">
+                    {[30,65,100,135].map(y=><path key={y} d={"M0 "+y+" H360"} stroke="#263952" strokeDasharray="3 4"/>)}
+                    {[134,120,128,95,84,101,92,68,59,39,51,78,66,100,111,97,82,91,67,48,57,38,28].map((y,i,a)=>{
+                      const o=a[i-1]??148;
+                      return <g key={i} transform={"translate("+(10+i*15.4)+" 0)"} stroke={y<o?"#56e3ba":"#fb7895"}><path d={"M0 "+(Math.min(o,y)-9)+" V"+(Math.max(o,y)+8)}/><path d={"M0 "+o+" V"+y} strokeWidth="9"/></g>
+                    })}
+                  </svg>
+                  <small>Пошаговая проверка · импорт PocketLab · без ключа</small>
+                </div>
               </section>
 
               <UploadZone
@@ -288,7 +280,7 @@ export default function Page() {
                 onOpenSettings={() => setSettingsOpen(true)}
               />
 
-              <FeatureChips />
+              <div className="cm-chips"><FeatureChips /></div>
 
               <div ref={historyRef} className="scroll-mt-24">
                 <HistoryPanel items={history} onOpen={onHistoryOpen} onClear={clearHistory} />
@@ -320,6 +312,7 @@ export default function Page() {
             />
           )}
 
+          <div className="flex flex-wrap justify-between gap-3 text-sm text-mist"><span>Оценка модели не показывает фактическую долю побед.</span><a className="text-long" href={BASE_PATH + "/chartmind-lab.html"}>Проверить историю M1 ↗</a></div>
           <footer className="border-t border-line/40 pt-5 pb-2 text-center">
             <p className="text-[11px] leading-relaxed text-mist/60">
               ChartMind AI · работает на Mistral API · ключ хранится локально в браузере ·
